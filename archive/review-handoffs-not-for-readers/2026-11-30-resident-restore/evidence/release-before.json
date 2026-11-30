@@ -1,0 +1,55 @@
+{
+  "fixture": "SmallSlot",
+  "cases": [
+    {
+      "fault": "missing_disk_file",
+      "snapshot_bytes": 65,
+      "snapshot_tokens": 8,
+      "initial_disk_and_ram_sha256_and_token_ids_match": true,
+      "after_fault": {
+        "ram_status_verify_disk_backup_present": false,
+        "ram_status_verify_ram_sha256_verified": true,
+        "disk_matches_expected_sha256": false,
+        "ram_keep_succeeded": true,
+        "ram_keep_copied_bytes": 0,
+        "verified_restore_tier": "host_ram"
+      },
+      "last_ram_release": {
+        "reported_durable_mark_retained": true,
+        "ram_file_exists": false,
+        "verified_image_status": "missing",
+        "sqlite_named_mark_and_tokens_still_exist": true
+      },
+      "subsequent_recovery": {
+        "restore_tier": "empty",
+        "from_position": 0,
+        "replayed": 8
+      }
+    },
+    {
+      "fault": "same_size_corrupt_disk_payload",
+      "snapshot_bytes": 65,
+      "snapshot_tokens": 8,
+      "initial_disk_and_ram_sha256_and_token_ids_match": true,
+      "after_fault": {
+        "ram_status_verify_disk_backup_present": true,
+        "ram_status_verify_ram_sha256_verified": true,
+        "disk_matches_expected_sha256": false,
+        "ram_keep_succeeded": true,
+        "ram_keep_copied_bytes": 0,
+        "verified_restore_tier": "host_ram"
+      },
+      "last_ram_release": {
+        "reported_durable_mark_retained": true,
+        "ram_file_exists": false,
+        "verified_image_status": "damaged",
+        "sqlite_named_mark_and_tokens_still_exist": true
+      },
+      "subsequent_recovery": {
+        "restore_tier": "empty",
+        "from_position": 0,
+        "replayed": 8
+      }
+    }
+  ]
+}

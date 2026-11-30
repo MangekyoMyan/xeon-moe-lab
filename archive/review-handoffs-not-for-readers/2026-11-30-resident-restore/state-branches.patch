@@ -1,0 +1,922 @@
+diff --git a/current/experiments/state-branches/README.md b/current/experiments/state-branches/README.md
+index a7cd5f8..8171180 100644
+--- a/current/experiments/state-branches/README.md
++++ b/current/experiments/state-branches/README.md
+@@ -30,17 +30,21 @@ cd /home/codex/projects/llm-lab/checkpoint-long-context-20261130
+ 
+ この実機ではスワップ無効の `/dev/shm` を使います。CLIの終了、推論プロセスの再起動、通常APIへの復帰の間も保持が続きます。電源断やOS再起動後は、同じ構成の専用CLIの起動時にディスクの控えからRAMへ再配置します。RAMの空きが足りないときは64 GiBのホスト予約を守り、既存の保持点を残します。明示的にRAMを空ける際は `./branch ram release 台帳` を実行してください。ディスク上の名前付き保存とpinは引き続き利用できます。
+ 
++最後のRAM参照を解除するときは、名前とpin、スロットの互換性、ディスクの独立した通常ファイルのサイズ・SHA-256・全処理済みIDを照合し、ファイルとディレクトリを同期します。どれかに失敗した場合は `ram_release_blocked` と理由を返し、RAMファイル、参照、pinを保持します。同じSHAに別のRAM参照が残る場合は指定した参照だけを外し、`named_mark_retained` は真、ディスクの検証結果は未検査になります。`ram status --verify` ではRAMとディスクそれぞれのSHA・トークンID検証を取得できます。この検査は両方の完全画像を読みます。媒体比較時は検査によるページキャッシュの温まりも考慮してください。
++
++保持時・復元元の選択時に同じswap-free条件を確認します。条件を確認できない場合もtmpfs上の元ファイルは保持し、利用できるディスク控えを検証して読み込みます。状態表示の `ram_present` はファイルとaliasの存在、`ram_restore_eligible` はRAM保証付きの復元元としての適格性を表します。
++
+ ## 大きなスロットを使う
+ 
+-同じディレクトリで、次のコマンドを実行します。最初の端末で Ctrl+C を押すと、その前に稼働していた通常APIが復帰します。長い復帰や入力中の進捗は、回答本文と別に扱います。ネイティブのSSE heartbeatと処理済み件数をCLIまで転送し、既知IDの再入力もストリーミングで行います。CLIの900秒とネイティブHTTPの600秒は無通信の待ち時間で、要求全体の時間制限ではありません。`--progress` を付けると進捗を標準エラーに表示します。
++同じディレクトリで、次のコマンドを実行します。実際の起動時に自動で行った最初の復元とその時計は、各実行ディレクトリの `manager.startup.json` に残ります。ready後の `recover` は反復の計時です。最初の端末で Ctrl+C を押すと、その前に稼働していた通常APIが復帰します。長い復帰や入力中の進捗は、回答本文と別に扱います。ネイティブのSSE heartbeatと処理済み件数をCLIまで転送し、既知IDの再入力もストリーミングで行います。CLIの900秒とネイティブHTTPの600秒は無通信の待ち時間で、要求全体の時間制限ではありません。`--progress` を付けると進捗を標準エラーに表示します。
+ 
+ ```bash
+ sudo ./branch open --context-tokens 1048576 --ubatch-tokens 128 --text-only
+ ```
+ 
+-`--context-tokens` は入力と出力の合計枠です。このエンジンで正確に確保できる枠は256の倍数です。1,048,576の枠に1,000,000の入力を置く計算では、生成に使える上限は48,576です。previewのJSONにスロット設定と想定履歴後の残り位置を表示します。`--text-only` は専用プロセスから画像プロジェクターを外します。既定は131,072トークン、batch/ubatch 1,024で、従来の既定ストアをそのまま開けます。大きさやバッチが異なる実験では専用のカタログと画像を使います。再開時は保存時と同じオプションを指定してください。
++`--context-tokens` は入力と出力の合計枠です。このエンジンで正確に確保できる枠は256の倍数です。 2026年11月30日のx9ramでは、65,536トークンまで実際に処理した合成台帳を `prefix-65536` としてディスクとRAMに保持しました。上のオプションで開くと `continue-65536` から続けられます。1,048,576の枠に1,000,000の入力を置く計算では、生成に使える上限は48,576です。previewのJSONにスロット設定と想定履歴後の残り位置を表示します。`--text-only` は専用プロセスから画像プロジェクターを外します。既定は131,072トークン、batch/ubatch 1,024で、従来の既定ストアをそのまま開けます。大きさやバッチが異なる実験では専用のカタログと画像を使います。再開時は保存時と同じオプションを指定してください。
+ 
+-専用モデル停止中の `ram status` は作業ディレクトリ内のカタログを読みます。特定の構成だけを確認するには `./branch ram status --offline-catalog "$PWD/store-c1048576-u128-text" --verify` を使用します。長く伸ばすときは、画像1個の正確なバイト数、保持済みpinの合計、ディスクの上限とRAMの余裕を確認してください。ディスクの画像上限は `./branch budget バイト数` で変更できます。[実機での確保・復元結果](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-kv/RESULTS_JA.md)
++専用モデル停止中の `ram status` は作業ディレクトリ内のカタログを読みます。特定の構成だけを確認するには `./branch ram status --offline-catalog "$PWD/store-c1048576-u128-text" --verify` を使用します。長く伸ばすときは、画像1個の正確なバイト数、保持済みpinの合計、ディスクの上限とRAMの余裕を確認してください。ディスクの画像上限は `./branch budget バイト数` で変更できます。[32Kまでの確保・復元結果](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-kv/RESULTS_JA.md)・[同じ32K画像の媒体比較と65Kへの伸長](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-restore/RESULTS_JA.md)
+ 
+ ## 独立CLIを起動する
+ 
+diff --git a/current/experiments/state-branches/branchctl.py b/current/experiments/state-branches/branchctl.py
+index 6ea2b58..030c5c7 100644
+--- a/current/experiments/state-branches/branchctl.py
++++ b/current/experiments/state-branches/branchctl.py
+@@ -84,7 +84,8 @@ class Handler(socketserver.StreamRequestHandler):
+                 if req.get("progress_stream") and (
+                     event["kind"] == "native_heartbeat" or now - last_progress >= 1
+                 ):
+-                    last_progress = now
++                    if event["kind"] != "native_heartbeat":
++                        last_progress = now
+                     send({"progress": event})
+                     ensure_connected(native_work)
+ 
+@@ -304,16 +305,40 @@ def show_ram(result, as_json):
+         for mark in catalog["marks"]:
+             where = Path(catalog["catalog"]).name
+             state = "RAMにあり" if mark["ram_present"] else "再読込み待ち"
++            if mark["ram_present"] and not mark.get("ram_restore_eligible", True):
++                state = (
++                    "tmpfsにあり・RAM常駐保証なし"
++                    if not catalog.get("swap_free")
++                    else "RAM画像またはカタログの検証異常"
++                )
+             pages = (
+                 f"  常駐 {mark['resident_pages']:,}/{mark['total_pages']:,} ページ"
+-                f"  SHA-256 {'一致' if mark['sha256_verified'] else '不一致'}"
++                f"  RAM SHA {'一致' if mark['sha256_verified'] else '不一致'}"
++                f"・ID {'一致' if mark.get('ram_token_ids_verified') else '不一致'}"
+                 if "resident_pages" in mark
+                 else ""
+             )
+-            print(
+-                f"{where}  {mark['name']}  {mark['position']:,} tokens  "
+-                f"{mark['bytes']/2**20:.2f} MiB  {state}{pages}"
+-            )
++            if mark.get("disk_backup_verified") is not None:
++                states = {
++                    "verified": "SHA・ID一致",
++                    "missing": "欠落",
++                    "size_mismatch": "サイズ不一致",
++                    "sha_mismatch": "SHA不一致",
++                    "token_mismatch": "ID不一致",
++                    "not_regular": "通常ファイルではありません",
++                    "changed": "検証中に変更",
++                    "unreadable": "読取り失敗",
++                    "metadata_mismatch": "カタログ不一致",
++                }
++                disk_state = (
++                    mark["disk_backup_status"]
++                    if mark.get("metadata_compatible", True)
++                    else "metadata_mismatch"
++                )
++                pages += f"  ディスク控え {states.get(disk_state,disk_state)}"
++            position = f"{mark['position']:,}" if mark["position"] is not None else "?"
++            size = f"{mark['bytes']/2**20:.2f}" if mark["bytes"] is not None else "?"
++            print(f"{where}  {mark['name']}  {position} tokens  {size} MiB  {state}{pages}")
+ 
+ 
+ def cli():
+diff --git a/current/experiments/state-branches/manager.py b/current/experiments/state-branches/manager.py
+index 92b3fdf..942a7e4 100644
+--- a/current/experiments/state-branches/manager.py
++++ b/current/experiments/state-branches/manager.py
+@@ -77,7 +77,11 @@ class Manager:
+         target_tokens = branch["tokens"]
+         begin = time.monotonic_ns()
+         restored = {"restore_tier": "empty"}
+-        chosen, skipped = store.choose(branch["head"] or branch["base"], target_tokens)
++        phases = {"sha_ms": 0.0, "token_ids_ms": 0.0}
++        chosen, skipped = store.choose(
++            branch["head"] or branch["base"], target_tokens, times=phases
++        )
++        selected = time.monotonic_ns()
+         self.changed = True
+         if chosen and chosen["sha"]:
+             restored = self.store.restore_image(chosen, chosen["restore_tier"])
+@@ -85,7 +89,15 @@ class Manager:
+         else:
+             self.native.erase()
+             at = 0
+-        route_ms = (time.monotonic_ns() - begin) / 1e6
++        ready = time.monotonic_ns()
++        route_ms = (ready - begin) / 1e6
++        phases["selection_and_checks_other_ms"] = (
++            (selected - begin) / 1e6
++            - phases["sha_ms"]
++            - phases["token_ids_ms"]
++            - phases["catalog_candidates_ms"]
++        )
++        phases["restore_call_ms"] = (ready - selected) / 1e6
+         count = 0
+         if len(target_tokens) // 4 > at:
+             count = self.native.replay(target_tokens, at > 0)
+@@ -94,6 +106,7 @@ class Manager:
+             "from_position": at,
+             **restored,
+             "route_ms": route_ms,
++            "route_phases_ms": phases,
+             "processed": len(target_tokens) // 4,
+             "replayed": count,
+             "skipped": skipped,
+@@ -253,6 +266,7 @@ class Manager:
+             store.clean_files()
+             return detail
+         if op in ("mark", "ram-keep"):
++            mark_start = time.monotonic_ns()
+             label = name_ok(request["name"])
+             old = store.db.execute("SELECT sid FROM marks WHERE name=?", (label,)).fetchone()
+             retain = op == "ram-keep" or request.get("resident", False)
+@@ -270,6 +284,7 @@ class Manager:
+             else:
+                 point = store.save_active()
+             try:
++                disk_ready = time.monotonic_ns()
+                 ram = (
+                     store.ram.ensure(
+                         point, self.native.limit, getattr(self.native, "on_progress", None)
+@@ -277,6 +292,7 @@ class Manager:
+                     if retain
+                     else None
+                 )
++                ram_ready = time.monotonic_ns()
+                 with store.tx():
+                     store.db.execute(
+                         "INSERT OR IGNORE INTO marks VALUES(?,?,?)",
+@@ -294,17 +310,21 @@ class Manager:
+                 if retain:
+                     store.ram.cleanup()
+             result = {"mark": label, "snapshot": store.point_info(point)}
++            result["mark_phases_ms"] = {
++                "disk_save_or_lookup": (disk_ready - mark_start) / 1e6,
++                "ram_retain": (ram_ready - disk_ready) / 1e6,
++                "publish_cleanup_and_info": (time.monotonic_ns() - ram_ready) / 1e6,
++            }
+             if retain:
+                 result["ram"] = ram
+             return result
+         if op == "ram-release":
+             label = name_ok(request["name"])
+             with store.tx():
+-                if not store.db.execute("DELETE FROM ram_marks WHERE name=?", (label,)).rowcount:
+-                    raise Error("not_retained", "this mark has no RAM reservation")
++                result = store.ram.release_reference(store, label)
+                 self.finish()
+             store.ram.cleanup()
+-            return {"released_ram_mark": label, "durable_mark_retained": True}
++            return result
+         if op == "fork":
+             label = name_ok(request["name"])
+             if store.db.execute(
+diff --git a/current/experiments/state-branches/native.py b/current/experiments/state-branches/native.py
+index e06301d..c32bc8a 100644
+--- a/current/experiments/state-branches/native.py
++++ b/current/experiments/state-branches/native.py
+@@ -7,6 +7,7 @@ import json
+ import os
+ from pathlib import Path
+ import socket
++import stat
+ import struct
+ import sys
+ import time
+@@ -70,21 +71,95 @@ def observe_prefill(native, timings):
+         observer(timings)
+ 
+ 
+-def image_tokens(path, limit):
++def read_image_tokens(stream, limit):
+     # GGSQ v4, server_tokens v1, text only. The remaining numerical state is opaque.
+-    with path.open("rb") as f:
+-        header = f.read(24)
+-        if len(header) != 24:
+-            raise Error("invalid_image", "short native header")
+-        magic, version, words, marker, codec, n = struct.unpack("<IIIiII", header)
+-        if (magic, version, marker, codec) != (0x67677371, 4, -1, 1) or n > limit or words != n + 4:
+-            raise Error("invalid_image", "unexpected native slot/token format")
+-        ids = f.read(4 * n)
+-        if len(ids) != 4 * n or f.read(4) != b"\0" * 4 or not f.read(1):
+-            raise Error("invalid_image", "incomplete or non-text native slot")
++    header = stream.read(24)
++    if len(header) != 24:
++        raise Error("invalid_image", "short native header")
++    magic, version, words, marker, codec, n = struct.unpack("<IIIiII", header)
++    if (magic, version, marker, codec) != (0x67677371, 4, -1, 1) or n > limit or words != n + 4:
++        raise Error("invalid_image", "unexpected native slot/token format")
++    ids = stream.read(4 * n)
++    if len(ids) != 4 * n or stream.read(4) != b"\0" * 4 or not stream.read(1):
++        raise Error("invalid_image", "incomplete or non-text native slot")
+     return ids
+ 
+ 
++def image_tokens(path, limit):
++    with path.open("rb") as stream:
++        return read_image_tokens(stream, limit)
++
++
++def check_image_file(path, sha, size, *, tokens=None, limit=None, durable=False, times=None):
++    """Inspect the canonical regular file. SHA and IDs come from the same open descriptor."""
++    result = {
++        "status": "missing",
++        "size_matches": False,
++        "sha256_verified": None,
++        "token_ids_verified": None,
++    }
++    try:
++        info = path.lstat()
++        if not stat.S_ISREG(info.st_mode):
++            result["status"] = "not_regular"
++            return result
++        result["size_matches"] = info.st_size == size
++        if not result["size_matches"]:
++            result["status"] = "size_mismatch"
++            return result
++        if tokens is None:
++            if durable:
++                raise ValueError("durable release requires the recorded token IDs")
++            result["status"] = "present"
++            return result
++        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
++        with os.fdopen(fd, "rb") as stream:
++            opened = os.fstat(fd)
++            if (
++                not stat.S_ISREG(opened.st_mode)
++                or opened.st_size != size
++                or not os.path.samestat(info, opened)
++            ):
++                result["status"] = "changed"
++                return result
++            start = time.monotonic_ns()
++            result["sha256_verified"] = hashlib.file_digest(stream, "sha256").hexdigest() == sha
++            hashed = time.monotonic_ns()
++            stream.seek(0)
++            try:
++                result["token_ids_verified"] = read_image_tokens(stream, limit) == tokens
++            except Error:
++                result["token_ids_verified"] = False
++            if times is not None:
++                times["sha_ms"] += (hashed - start) / 1e6
++                times["token_ids_ms"] += (time.monotonic_ns() - hashed) / 1e6
++            if not result["sha256_verified"]:
++                result["status"] = "sha_mismatch"
++            elif not result["token_ids_verified"]:
++                result["status"] = "token_mismatch"
++            else:
++                result["status"] = "verified"
++                if durable:
++                    try:
++                        os.fsync(fd)
++                        sync_dir(path.parent)
++                    except OSError:
++                        result["status"] = "sync_failed"
++                        return result
++            final = path.lstat()
++            if not os.path.samestat(opened, final) or (
++                opened.st_size,
++                opened.st_mtime_ns,
++                opened.st_ctime_ns,
++            ) != (final.st_size, final.st_mtime_ns, final.st_ctime_ns):
++                result["status"] = "changed"
++    except FileNotFoundError:
++        result["status"] = "missing"
++    except OSError:
++        result["status"] = "unreadable"
++    return result
++
++
+ def sync_dir(path):
+     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+     try:
+@@ -119,7 +194,11 @@ def completion_events(resp, phase, progress):
+                     {
+                         "phase": phase,
+                         "kind": "prompt_progress",
+-                        **{k: counts[k] for k in ("processed", "cache", "total") if k in counts},
++                        **{
++                            k: counts[k]
++                            for k in ("processed", "cache", "total", "time_ms")
++                            if k in counts
++                        },
+                     }
+                 )
+             if not v.get("stop") and not v.get("content"):
+diff --git a/current/experiments/state-branches/resident.py b/current/experiments/state-branches/resident.py
+index 99c81b2..fbdf4b1 100644
+--- a/current/experiments/state-branches/resident.py
++++ b/current/experiments/state-branches/resident.py
+@@ -11,7 +11,7 @@ import sqlite3
+ import stat
+ import uuid
+ 
+-from native import Error, digest, image_tokens, sync_dir
++from native import Error, check_image_file, digest, image_tokens, sync_dir
+ 
+ 
+ HOST_RESERVE = 64 * 1024**3
+@@ -27,19 +27,22 @@ def memory_available():
+ 
+ def swap_free_tmpfs(directory):
+     # Check the mount containing the actual image, including possible nested mounts.
+-    found = None
+-    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+-        mount, fs = line.split(" - ", 1)
+-        mountpoint = Path(mount.split()[4].replace("\\040", " ").replace("\\134", "\\"))
+-        if directory.is_relative_to(mountpoint) and (
+-            found is None or len(mountpoint.parts) > found[0]
+-        ):
+-            found = (len(mountpoint.parts), fs.split()[0], fs.split()[2].split(","))
+-    return bool(
+-        found
+-        and found[1] == "tmpfs"
+-        and ("noswap" in found[2] or not Path("/proc/swaps").read_text().splitlines()[1:])
+-    )
++    try:
++        found = None
++        for line in Path("/proc/self/mountinfo").read_text().splitlines():
++            mount, fs = line.split(" - ", 1)
++            mountpoint = Path(mount.split()[4].replace("\\040", " ").replace("\\134", "\\"))
++            if directory.is_relative_to(mountpoint) and (
++                found is None or len(mountpoint.parts) > found[0]
++            ):
++                found = (len(mountpoint.parts), fs.split()[0], fs.split()[2].split(","))
++        return bool(
++            found
++            and found[1] == "tmpfs"
++            and ("noswap" in found[2] or not Path("/proc/swaps").read_text().splitlines()[1:])
++        )
++    except OSError:
++        return False
+ 
+ 
+ def resident_pages(path):
+@@ -110,16 +113,80 @@ class ResidentImages:
+             self.db.execute("SELECT 1 FROM ram_marks WHERE sha=? LIMIT 1", (sha,)).fetchone()
+         )
+ 
+-    def usable(self, sha, size):
++    def linked(self, sha, size):
+         try:
+-            return (
+-                self.registered(sha)
+-                and self.present(sha, size)
+-                and self.alias(sha).readlink() == self.path(sha)
+-            )
++            return self.present(sha, size) and self.alias(sha).readlink() == self.path(sha)
+         except (OSError, Error):
+             return False
+ 
++    def usable(self, sha, size):
++        return self.registered(sha) and self.linked(sha, size) and swap_free_tmpfs(self.directory)
++
++    def release_reference(self, store, name):
++        """The caller holds the writer transaction until finish/commit. Cleanup happens afterwards."""
++        row = self.db.execute(
++            """SELECT r.sid,r.sha,m.sid AS marked_sid,m.pin FROM ram_marks r
++                            LEFT JOIN marks m USING(name) WHERE r.name=?""",
++            (name,),
++        ).fetchone()
++        if row is None:
++            raise Error("not_retained", "this mark has no RAM reservation")
++        point = store.snap(row["sid"])
++        blob = self.db.execute(
++            "SELECT bytes,resident FROM blobs WHERE sha=?", (row["sha"],)
++        ).fetchone()
++        if (
++            not isinstance(row["sha"], str)
++            or not re.fullmatch("[0-9a-f]{64}", row["sha"])
++            or type(point["bytes"]) is not int
++            or point["bytes"] <= 0
++            or not isinstance(point["tokens"], bytes)
++            or len(point["tokens"]) % 4
++            or len(point["tokens"]) // 4 > store.native.limit
++            or point["compat"] != store.native.compat
++            or point["compat"] != store.control()["compat"]
++            or point["id"] != row["marked_sid"]
++            or not row["pin"]
++            or point["sha"] != row["sha"]
++            or not blob
++            or not blob["resident"]
++            or blob["bytes"] != point["bytes"]
++        ):
++            raise Error(
++                "ram_release_blocked",
++                "mark, snapshot, compatibility or blob metadata disagree",
++                reason="metadata_mismatch",
++                mark=name,
++            )
++        remaining = self.db.execute(
++            "SELECT count(*) FROM ram_marks WHERE sha=? AND name<>?", (row["sha"], name)
++        ).fetchone()[0]
++        if remaining == 0:
++            verified = check_image_file(
++                self.images / (row["sha"] + ".slot"),
++                row["sha"],
++                point["bytes"],
++                tokens=point["tokens"],
++                limit=store.native.limit,
++                durable=True,
++            )
++            if verified["status"] != "verified":
++                raise Error(
++                    "ram_release_blocked",
++                    "the final RAM reference requires a verified durable image",
++                    mark=name,
++                    sha=row["sha"],
++                    disk=verified,
++                )
++        self.db.execute("DELETE FROM ram_marks WHERE name=?", (name,))
++        return {
++            "released_ram_mark": name,
++            "named_mark_retained": True,
++            "durable_mark_retained": True if remaining == 0 else None,
++            "disk_backup_verified": True if not remaining else None,
++            "remaining_ram_references": remaining,
++        }
++
+     def ensure(self, point, limit, progress=None):
+         sha, size = point["sha"], point["bytes"]
+         if not sha or not size:
+@@ -233,7 +300,7 @@ class ResidentImages:
+             "SELECT sha,MAX(sid) AS sid FROM ram_marks GROUP BY sha"
+         ).fetchall():
+             point = store.snap(row["sid"])
+-            if self.usable(row["sha"], point["bytes"]) and swap_free_tmpfs(self.directory):
++            if self.usable(row["sha"], point["bytes"]):
+                 continue  # actual restore validates the full hash; preview remains read-only
+             try:
+                 self.ensure(point, store.native.limit, getattr(store.native, "on_progress", None))
+@@ -246,24 +313,96 @@ class ResidentImages:
+     def status(self, verify=False):
+         records = []
+         present = {}
++        safe_medium = swap_free_tmpfs(self.directory)
++        verified = {}
++        compat = self.db.execute("SELECT compat FROM control WHERE single=1").fetchone()[0]
+         for row in self.db.execute(
+-            """SELECT r.name,r.sha,r.sid,s.bytes,length(s.tokens)/4 AS position
+-                                      FROM ram_marks r JOIN snapshots s ON s.id=r.sid ORDER BY r.name"""
++            """SELECT r.name,r.sha,r.sid,s.sha AS snapshot_sha,s.compat,
++                              s.bytes,length(s.tokens)/4 AS position,m.sid AS marked_sid,m.pin,b.bytes AS blob_bytes,b.resident
++                              FROM ram_marks r LEFT JOIN snapshots s ON s.id=r.sid
++                              LEFT JOIN marks m ON m.name=r.name LEFT JOIN blobs b ON b.sha=r.sha ORDER BY r.name"""
+         ):
+-            item = dict(row)
+-            sha = item["sha"]
+-            size = item["bytes"]
+-            ready = self.usable(sha, size)
+-            try:
+-                item["disk_backup_present"] = (self.images / (sha + ".slot")).stat().st_size == size
+-            except OSError:
+-                item["disk_backup_present"] = False
+-            item.update(ram_present=ready, restore_alias=self.alias(sha).name if ready else None)
++            sha, size = row["sha"], row["bytes"]
++            item = {key: row[key] for key in ("name", "sha", "sid", "bytes", "position")}
++            if (
++                not isinstance(sha, str)
++                or not re.fullmatch("[0-9a-f]{64}", sha)
++                or type(size) is not int
++                or size <= 0
++                or row["position"] is None
++            ):
++                records.append(
++                    dict(
++                        item,
++                        metadata_compatible=False,
++                        ram_present=False,
++                        ram_restore_eligible=False,
++                        restore_alias=None,
++                        disk_backup_present=False,
++                        disk_backup_status="metadata_mismatch",
++                        disk_backup_verified=False if verify else None,
++                    )
++                )
++                continue
++            consistent = (
++                row["compat"] == compat
++                and sha == row["snapshot_sha"]
++                and row["marked_sid"] == row["sid"]
++                and bool(row["pin"])
++                and bool(row["resident"])
++                and row["blob_bytes"] == size
++            )
++            ready = self.linked(sha, size)
++            item.update(
++                metadata_compatible=consistent,
++                ram_present=ready,
++                ram_restore_eligible=bool(ready and safe_medium and consistent),
++                restore_alias=(
++                    self.alias(sha).name if ready and safe_medium and consistent else None
++                ),
++            )
++            key = (sha, row["sid"], consistent)
++            if key not in verified:
++                fields = {}
++                ids = (
++                    self.db.execute(
++                        "SELECT tokens FROM snapshots WHERE id=?", (row["sid"],)
++                    ).fetchone()
++                    if verify
++                    else None
++                )
++                tokens = ids[0] if ids else None
++                args = dict(tokens=tokens, limit=row["position"]) if tokens is not None else {}
++                disk = check_image_file(self.images / (sha + ".slot"), sha, size, **args)
++                fields.update(
++                    disk_backup_present=disk["size_matches"],
++                    disk_backup_status=disk["status"],
++                    disk_backup_verified=(
++                        (disk["status"] == "verified" and consistent) if verify else None
++                    ),
++                )
++                if verify:
++                    fields.update(
++                        disk_sha256_verified=disk["sha256_verified"],
++                        disk_token_ids_verified=disk["token_ids_verified"],
++                    )
++                if verify and ready:
++                    fields.update(
++                        resident_pages(self.path(sha))
++                    )  # sample residency before reading the RAM image
++                    ram = check_image_file(self.path(sha), sha, size, **args)
++                    fields.update(
++                        sha256_verified=ram["sha256_verified"],
++                        ram_sha256_verified=ram["sha256_verified"],
++                        ram_token_ids_verified=ram["token_ids_verified"],
++                        ram_image_verified=ram["status"] == "verified" and consistent,
++                    )
++                verified[key] = fields
++            item.update(verified[key])
++            if verify and not item.get("ram_image_verified"):
++                item.update(ram_restore_eligible=False, restore_alias=None)
+             if ready:
+                 present[sha] = size
+-                if verify:
+-                    p = self.path(sha)
+-                    item.update(**resident_pages(p), sha256_verified=digest(p) == sha)
+             records.append(item)
+         return {
+             "catalog": str(self.root),
+@@ -271,7 +410,7 @@ class ResidentImages:
+             "resident_file_bytes": sum(present.values()),
+             "unique_images": len(present),
+             "medium": "host tmpfs",
+-            "swap_free": swap_free_tmpfs(self.directory) if records else None,
++            "swap_free": safe_medium if records else None,
+             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+         }
+ 
+diff --git a/current/experiments/state-branches/storage.py b/current/experiments/state-branches/storage.py
+index 6ffb49e..62583f4 100644
+--- a/current/experiments/state-branches/storage.py
++++ b/current/experiments/state-branches/storage.py
+@@ -8,7 +8,7 @@ import re
+ import sqlite3
+ import time
+ import uuid
+-from native import Error, Uncertain, digest, encode, image_tokens, sync_dir
++from native import Error, Uncertain, check_image_file, digest, encode, image_tokens, sync_dir
+ from resident import ResidentImages
+ 
+ 
+@@ -144,7 +144,7 @@ class Store:
+             yield node
+             start = node["parent"]
+ 
+-    def image_source(self, snapshot, verify=True):
++    def image_source(self, snapshot, verify=True, times=None):
+         if snapshot["compat"] != self.native.compat:
+             raise Error(
+                 "incompatible",
+@@ -165,20 +165,18 @@ class Store:
+         paths.append(("disk", self.native.images / (sha + ".slot")))
+         status = "missing"
+         for tier, path in paths:
+-            try:
+-                if not path.is_file():
+-                    continue
++            info = check_image_file(
++                path,
++                sha,
++                snapshot["bytes"],
++                tokens=snapshot["tokens"] if verify else None,
++                limit=self.native.limit,
++                times=times,
++            )
++            if info["status"] in ("verified", "present"):
++                return "available", tier
++            if info["status"] != "missing":
+                 status = "damaged"
+-                if path.stat().st_size != snapshot["bytes"]:
+-                    continue
+-                if verify and (
+-                    digest(path) != sha
+-                    or image_tokens(path, self.native.limit) != snapshot["tokens"]
+-                ):
+-                    continue
+-            except (Error, OSError):
+-                continue
+-            return "available", tier
+         return status, None
+ 
+     def valid(self, snapshot, verify=True):
+@@ -195,24 +193,27 @@ class Store:
+                 # The durable image was already checked. Report the disk route in the receipt.
+                 pass
+         if tier == "host_ram":
+-            try:
+-                native = self.native.restore(
+-                    point["sha"], point["tokens"], point["bytes"], resident=True
+-                )
+-                return {"restore_tier": "host_ram", "native_restore_receipt": native}
+-            except Uncertain:
+-                raise
+-            except Error:
+-                # The server returned a definitive failure. Only use an independently
+-                # verified disk copy of the exact point; an ambiguous native call stays fenced.
+-                disk = self.native.images / (point["sha"] + ".slot")
+-                if (
+-                    not disk.is_file()
+-                    or disk.stat().st_size != point["bytes"]
+-                    or digest(disk) != point["sha"]
+-                    or image_tokens(disk, self.native.limit) != point["tokens"]
+-                ):
++            if self.ram.usable(point["sha"], point["bytes"]):
++                try:
++                    native = self.native.restore(
++                        point["sha"], point["tokens"], point["bytes"], resident=True
++                    )
++                    return {"restore_tier": "host_ram", "native_restore_receipt": native}
++                except Uncertain:
+                     raise
++                except Error:
++                    pass  # definitive native rejection: check the independent disk copy
++            disk = check_image_file(
++                self.native.images / (point["sha"] + ".slot"),
++                point["sha"],
++                point["bytes"],
++                tokens=point["tokens"],
++                limit=self.native.limit,
++            )
++            if disk["status"] != "verified":
++                raise Error(
++                    "missing_image", "no eligible RAM path or verified disk fallback", disk=disk
++                )
+         native = self.native.restore(point["sha"], point["tokens"], point["bytes"])
+         return {"restore_tier": "disk", "native_restore_receipt": native}
+ 
+@@ -360,15 +361,18 @@ class Store:
+             if path:
+                 path.unlink(missing_ok=True)
+ 
+-    def choose(self, base, tokens):
++    def choose(self, base, tokens, times=None):
++        catalog_start = time.monotonic_ns() if times is not None else None
+         skipped = []
+         candidates = sorted(
+             (snapshot for snapshot in self.chain(base) if tokens.startswith(snapshot["tokens"])),
+             key=lambda snapshot: len(snapshot["tokens"]),
+             reverse=True,
+         )
++        if times is not None:
++            times["catalog_candidates_ms"] = (time.monotonic_ns() - catalog_start) / 1e6
+         for snapshot in candidates:
+-            status, tier = self.image_source(snapshot)
++            status, tier = self.image_source(snapshot, times=times)
+             if status in ("available", "empty"):
+                 return {**dict(snapshot), "restore_tier": tier}, skipped
+             skipped.append({"snapshot": snapshot["id"], "reason": status})
+diff --git a/current/experiments/state-branches/test_release.py b/current/experiments/state-branches/test_release.py
+new file mode 100644
+index 0000000..9ec6c82
+--- /dev/null
++++ b/current/experiments/state-branches/test_release.py
+@@ -0,0 +1,152 @@
++"""A failed release must leave the last usable full image recoverable."""
++
++from contextlib import ExitStack
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++from manager import Manager
++from native import Error, image_tokens
++from resident import HOST_RESERVE
++from storage import Store
++from test_branches import SmallSlot
++
++
++class Slot(SmallSlot):
++    def restore(self, sha, tokens, size, *, resident=False):
++        file = self.images / ((".ram-" if resident else "") + sha + ".slot")
++        self.live = image_tokens(file, self.limit)
++        if self.live != tokens or file.stat().st_size != size:
++            raise AssertionError("wrong full image")
++        return {"filename": file.name, "n_restored": len(self.live) // 4, "n_read": size}
++
++
++class Release(unittest.TestCase):
++    def setUp(self):
++        self.stack = ExitStack()
++        self.addCleanup(self.stack.close)
++        self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
++        n = self.n = Slot(self.root)
++        self.s = Store(self.root, n, 4096)
++        self.stack.callback(self.s.db.close)
++        self.s.ram.directory = self.root / "test-ram" / "private"
++        self.s.ram.directory.parent.mkdir(mode=0o700)
++        self.stack.enter_context(patch("resident.swap_free_tmpfs", return_value=True))
++        self.stack.enter_context(
++            patch("resident.memory_available", return_value=HOST_RESERVE + 4096)
++        )
++        self.m = Manager(self.s)
++        self.do("recover")
++        self.do("turn", text="sample")
++        rec = self.do("mark", name="first", resident=True)
++        self.point = self.s.snap(rec["snapshot"]["id"])
++        self.sha = self.point["sha"]
++        self.disk = n.images / (self.sha + ".slot")
++        self.ram = self.s.ram.path(self.sha)
++
++    def do(self, op, **args):
++        return self.m.handle(dict(op=op, ticket=self.s.stamp(), **args))
++
++    def assert_still_hot(self):
++        self.assertTrue(self.ram.is_file())
++        self.assertTrue(self.s.ram.registered(self.sha))
++        self.assertEqual(
++            self.s.db.execute("SELECT pin FROM marks WHERE name='first'").fetchone()[0], 1
++        )
++        self.n.erase()
++        recovered = self.do("recover")
++        self.assertEqual(
++            (recovered["from_position"], recovered["replayed"], recovered["restore_tier"]),
++            (8, 0, "host_ram"),
++        )
++
++    def refused(self, reason):
++        before = self.s.stamp()
++        with self.assertRaises(Error) as err:
++            self.do("ram-release", name="first")
++        self.assertEqual(err.exception.code, "ram_release_blocked")
++        self.assertEqual(err.exception.details["disk"]["status"], reason)
++        self.assertEqual(self.s.stamp(), before)
++        self.assert_still_hot()
++
++    def test_missing_disk_and_shared_reference(self):
++        self.do("mark", name="second", resident=True)
++        self.disk.unlink()
++        shared = self.do("ram-release", name="second")
++        self.assertEqual(shared["remaining_ram_references"], 1)
++        self.assertIsNone(shared["disk_backup_verified"])
++        self.assertIsNone(shared["durable_mark_retained"])
++        self.assertTrue(shared["named_mark_retained"])
++        self.refused("missing")
++        status = self.do("ram-status", verify=True)["marks"][0]
++        self.assertTrue(status["ram_image_verified"])
++        self.assertFalse(status["disk_backup_verified"])
++
++    def test_same_size_damage_distinct_status_and_zero_replay(self):
++        raw = self.disk.read_bytes()
++        self.disk.chmod(0o600)
++        self.disk.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
++        status = self.do("ram-status", verify=True)["marks"][0]
++        self.assertTrue(status["ram_sha256_verified"] and status["ram_token_ids_verified"])
++        self.assertTrue(status["disk_backup_present"] and status["disk_token_ids_verified"])
++        self.assertFalse(status["disk_sha256_verified"] or status["disk_backup_verified"])
++        self.refused("sha_mismatch")
++        self.disk.chmod(0o600)
++        self.disk.write_bytes(raw)
++        self.disk.chmod(0o400)
++        result = self.do("ram-release", name="first")
++        self.assertTrue(result["disk_backup_verified"])
++        recovered = self.do("recover")
++        self.assertEqual((recovered["restore_tier"], recovered["replayed"]), ("disk", 0))
++
++    def test_durable_check_and_transaction_failures_leave_pin(self):
++        with patch("native.sync_dir", side_effect=OSError("injected sync failure")):
++            self.refused("sync_failed")
++        self.s.db.execute(
++            "CREATE TRIGGER refuse_delete BEFORE DELETE ON ram_marks BEGIN SELECT RAISE(ABORT,'test catalog write failure'); END"
++        )
++        with self.assertRaises(Error):
++            self.do("ram-release", name="first")
++        self.assert_still_hot()
++        self.s.db.execute("DROP TRIGGER refuse_delete")
++        result = self.do("ram-release", name="first")
++        self.assertTrue(result["disk_backup_verified"] and result["durable_mark_retained"])
++        self.assertFalse(self.ram.exists())
++        self.assertEqual(self.do("recover")["restore_tier"], "disk")
++
++    def test_checksum_match_but_different_recorded_ids_and_compatibility(self):
++        with self.s.tx():
++            self.s.db.execute(
++                "UPDATE snapshots SET tokens=? WHERE id=?", (bytes(32), self.point["id"])
++            )
++        with self.assertRaises(Error) as e:
++            self.do("ram-release", name="first")
++        self.assertEqual(e.exception.details["disk"]["status"], "token_mismatch")
++        self.assertTrue(self.ram.exists())
++        with self.s.tx():
++            self.s.db.execute(
++                "UPDATE snapshots SET tokens=?,compat='other' WHERE id=?",
++                (self.point["tokens"], self.point["id"]),
++            )
++        with self.assertRaises(Error) as e:
++            self.do("ram-release", name="first")
++        self.assertEqual(e.exception.details["reason"], "metadata_mismatch")
++        self.assertTrue(self.ram.exists())
++
++    def test_disk_alias_to_the_only_ram_copy_cannot_authorize_release(self):
++        self.disk.unlink()
++        self.disk.symlink_to(self.ram)
++        self.refused("not_regular")
++
++    def test_unverified_swap_policy_uses_only_verified_disk(self):
++        with patch("resident.swap_free_tmpfs", return_value=False):
++            status = self.do("ram-status", verify=True)
++            self.assertTrue(status["marks"][0]["ram_present"])
++            self.assertFalse(status["marks"][0]["ram_restore_eligible"] or status["swap_free"])
++            self.assertEqual(self.do("recover")["restore_tier"], "disk")
++            self.assertTrue(self.ram.is_file())
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/current/experiments/state-branches/x9ram_pilot.py b/current/experiments/state-branches/x9ram_pilot.py
+index ec7170f..b8ea9d5 100644
+--- a/current/experiments/state-branches/x9ram_pilot.py
++++ b/current/experiments/state-branches/x9ram_pilot.py
+@@ -78,6 +78,7 @@ def protected_worker(run):
+ 
+ @contextlib.contextmanager
+ def engine(workspace, store, run, observed=False, stock=False, *, geometry=SlotGeometry()):
++    open_start = time.monotonic_ns()
+     private(store)
+     private(store / "images")
+     private(run)
+@@ -211,6 +212,8 @@ def engine(workspace, store, run, observed=False, stock=False, *, geometry=SlotG
+                 run / "READY.json",
+                 {
+                     "pid": pid,
++                    "open_start_ns": open_start,
++                    "native_ready_ns": time.monotonic_ns(),
+                     "start_ticks": ticks,
+                     "identity": identity,
+                     "mapped": backing,
+@@ -259,6 +262,7 @@ def manager(
+     path = HERE / "branchctl.py" if test_module is None else test_module
+     endpoint = store if endpoint is None else endpoint
+     private(endpoint)
++    launched = time.monotonic_ns()
+     with log_path.open("x") as log:
+         proc = subprocess.Popen(
+             [
+@@ -308,22 +312,37 @@ def manager(
+                     time.sleep(0.1)
+             else:
+                 raise RuntimeError(f"manager failed to start; see {log_path}")
++            endpoint_ready = time.monotonic_ns()
++            startup = {
++                "manager_start_ns": launched,
++                "endpoint_ready_ns": endpoint_ready,
++                "initial_mode": status["mode"],
++            }
+             if test_module is None and status["mode"] == "invalid":
+                 try:
++                    started = time.monotonic_ns()
+                     recovery = rpc(
+                         endpoint,
+                         {"op": "recover", "ticket": status["ticket"]},
+                         progress=startup_progress,
+                         expected_pid=proc.pid,
+                     )
++                    startup.update(
++                        first_recovery=recovery,
++                        first_recovery_start_ns=started,
++                        first_recovery_end_ns=time.monotonic_ns(),
++                    )
+                     for issue in recovery.get("ram_rehydration_issues", []):
+                         print("RAM rehydration", issue, file=sys.stderr, flush=True)
+                 except Error as exc:
++                    startup["recovery_error"] = exc.code
+                     mode = rpc(endpoint, {"op": "status"}, expected_pid=proc.pid)["mode"]
+                     if mode not in ("invalid", "uncertain") and not (
+                         exc.code == "stale" and mode == "ready"
+                     ):
+                         raise
++            startup["manager_ready_ns"] = time.monotonic_ns()
++            record(log_path.with_suffix(".startup.json"), startup)
+             yield proc
+         finally:
+             if proc.poll() is None:
