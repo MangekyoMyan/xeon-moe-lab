@@ -1,0 +1,68 @@
+{
+  "correlation_joins": {
+    "kernel": {
+      "device_records": 281243,
+      "device_records_by_matched_api": {
+        "cuLaunchKernel": 23044,
+        "cudaGraphLaunch_v10000": 108,
+        "cudaLaunchKernel_v7000": 258091
+      },
+      "distinct_host_calls": 281137,
+      "host_calls_with_multiple_children": 2,
+      "max_children_per_host_call": 54
+    },
+    "size_compatible_HtoD": {
+      "device_records": 64263,
+      "device_records_by_matched_api": {
+        "cudaMemcpyAsync_v3020": 64263
+      },
+      "distinct_host_calls": 64263,
+      "host_calls_with_multiple_children": 0,
+      "max_children_per_host_call": 1
+    }
+  },
+  "group_transitions": {
+    "after_kernel": {
+      "count": 888,
+      "gap_ns": {
+        "max": 2995931,
+        "median": 9880.0,
+        "min": 4649
+      },
+      "with_sync_return_strictly_between": 888
+    },
+    "after_size_compatible_HtoD": {
+      "count": 888,
+      "gap_ns": {
+        "max": 586528,
+        "median": 196964.5,
+        "min": 160036
+      },
+      "with_sync_return_strictly_between": 888
+    }
+  },
+  "groups": {
+    "kernel": 889,
+    "size_compatible_HtoD": 888
+  },
+  "inputs": {
+    "all_HtoD_records": 65376,
+    "compatible_bytes": 441152280576,
+    "expert_tensor_metadata_rows": 120,
+    "hi_ns": 554350161430968,
+    "lo_ns": 554270804304691,
+    "native_pid": 1540330,
+    "nonzero_runtime_correlation": 0,
+    "raw_rows": 1400938,
+    "raw_sha256": "098dec4270d21822f83c0cca909b0f9fba4aa5365d62eb3e2bb30e8f7633ff69",
+    "rows_in_window": 1400926,
+    "size_vs_main_pinned_records_different": 0
+  },
+  "overlap_ns": {
+    "GPU_execution_vs_GPU_execution": 0,
+    "HtoD_API_start_to_GPU_end_vs_kernel_API_start_to_GPU_end": 0,
+    "HtoD_API_start_to_GPU_start_vs_kernel_GPU_execution": 0,
+    "kernel_API_start_to_GPU_start_vs_HtoD_GPU_execution": 0
+  },
+  "successful_runtime_stream_sync_returns": 3455
+}
