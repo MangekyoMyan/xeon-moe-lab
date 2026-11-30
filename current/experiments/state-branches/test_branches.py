@@ -83,6 +83,22 @@ class BranchTests(unittest.TestCase):
             self.do(op, **args)
         self.assertEqual(caught.exception.code, code)
 
+    def test_preserving_existing_images_refuses_oversize_before_eviction(self):
+        self.do("turn", text="first")
+        old = self.do("mark", name="first")["snapshot"]
+        old_file = self.n.images / (old["image_sha256"] + ".slot")
+        self.do("budget", bytes=old["image_bytes"] + 8)
+        self.do("turn", text="next")
+        self.error("budget", "mark", name="next", keep_existing_images=True)
+        self.assertEqual(digest(old_file), old["image_sha256"])
+        self.assertEqual(self.s.listing()["resident_images"], 1)
+        self.assertEqual(self.s.listing()["marks"][0]["pin"], 0)
+        self.assertIsNone(self.s.branch()["head"])
+        self.assertFalse(list(self.n.images.glob(".writing-*.slot")))
+        self.do("budget", bytes=4096)
+        self.do("mark", name="next", keep_existing_images=True)
+        self.assertEqual(self.s.listing()["resident_images"], 2)
+
     def test_reference_lifetime_and_dirty_pinned_rotation(self):
         self.do("turn", text="P")
         parent = self.do("mark", name="P", pin=True)["snapshot"]

@@ -26,6 +26,8 @@ cd /home/codex/projects/llm-lab/checkpoint-long-context-20261130
 ./branch --progress turn --text '台帳の続きを確認します。'
 ```
 
+既存のディスク画像をすべて残したい場合は、保存時に `mark 台帳 --resident --keep-existing-images` を指定できます。新しい画像の実サイズが判明した時点で容量を確認し、既存画像の退避が必要なら保存を取り消します。名前付きの保存点と、pinを付けていない既存画像の両方が対象です。
+
 既に保存した名前には `./branch ram keep 台帳` を使えます。同じSHAの画像を複数の名前から参照する場合、RAMの実ファイルは1個です。通常の復元ではRAM上のSHAとID列を確かめてからネイティブスロットに読み込みます。復元receiptの `restore_tier`、`from_position`、`replayed` で経路と再入力数を確認できます。
 
 この実機ではスワップ無効の `/dev/shm` を使います。CLIの終了、推論プロセスの再起動、通常APIへの復帰の間も保持が続きます。電源断やOS再起動後は、同じ構成の専用CLIの起動時にディスクの控えからRAMへ再配置します。RAMの空きが足りないときは64 GiBのホスト予約を守り、既存の保持点を残します。明示的にRAMを空ける際は `./branch ram release 台帳` を実行してください。ディスク上の名前付き保存とpinは引き続き利用できます。

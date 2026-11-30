@@ -282,7 +282,12 @@ class Manager:
             elif op == "ram-keep":
                 raise Error("mark_missing", "a named full checkpoint is required")
             else:
-                point = store.save_active()
+                keep = ()
+                if request.get("keep_existing_images"):
+                    keep = tuple(
+                        row[0] for row in store.db.execute("SELECT sha FROM blobs WHERE resident=1")
+                    )
+                point = store.save_active(keep)
             try:
                 disk_ready = time.monotonic_ns()
                 ram = (

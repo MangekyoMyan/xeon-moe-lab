@@ -394,6 +394,11 @@ def cli():
             c.add_argument("--pin", action="store_true")
         if key == "mark":
             c.add_argument(
+                "--keep-existing-images",
+                action="store_true",
+                help="refuse this save if it would evict an existing image",
+            )
+            c.add_argument(
                 "--resident", action="store_true", help="retain and pin the full state in host RAM"
             )
         if key == "fork":
