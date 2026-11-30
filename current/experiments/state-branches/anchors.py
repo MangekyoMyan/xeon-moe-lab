@@ -73,8 +73,11 @@ class Anchors:
         baseline = {
             r[0] for r in s.db.execute("SELECT DISTINCT sha FROM snapshots WHERE sha IS NOT NULL")
         }
+        ram = {r[0] for r in s.db.execute("SELECT DISTINCT sha FROM ram_marks")}
         for sha, v in rows.items():
             v["baseline"] = sha in baseline
+            if sha in ram and s.ram.usable(sha, v["bytes"]):
+                v["ram"] = True
         for r in self.visible(branch):
             if (
                 r["sha"] in rows
@@ -155,4 +158,7 @@ class Anchors:
 
     def release(self, branch):
         self.s.db.execute("DELETE FROM anchor_refs WHERE branch=?", (branch,))
+        self.collect_unused()
+
+    def collect_unused(self):
         self.s.db.execute("DELETE FROM anchors WHERE id NOT IN (SELECT anchor FROM anchor_refs)")

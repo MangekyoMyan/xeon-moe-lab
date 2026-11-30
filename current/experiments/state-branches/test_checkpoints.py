@@ -11,7 +11,7 @@ from native import Error, Uncertain, image_tokens, pack, unpack
 from manager import Manager
 from storage import Store
 from test_branches import SmallSlot
-from planner import Config, Profile, evaluate, eviction, plan, resume_route
+from planner import Config, Profile, capture_positions, evaluate, eviction, plan, resume_route
 from prefix_io import read_image
 
 
@@ -67,7 +67,8 @@ class Planning(unittest.TestCase):
         self.assertIsNone(cold["current"]["estimated_max_resume"])
         self.assertEqual(cold["current"]["target_met"], "unknown")
         self.assertNotIn(16, cold["after_plan_forecast"]["expected_retained"])
-        self.assertEqual(cold["after_plan_forecast"]["attempt_positions"], [32])
+        self.assertEqual(cold["after_plan_forecast"]["attempt_positions"], [])
+        self.assertEqual(cold["after_plan_forecast"]["preflight_refusals"], [32])
 
     def test_each_retention_policy_keeps_its_own_range_and_pin(self):
         rows = {
@@ -135,6 +136,40 @@ class Planning(unittest.TestCase):
         self.assertGreater(b["chosen_interval"], 1024)
         self.assertEqual(b["selection_evidence"], "sample")
         self.assertEqual(b["after_plan_forecast"]["forecast"]["target_met"], "unknown")
+
+    def test_separate_observation_windows_and_legacy_roundtrip(self):
+        p = Profile(
+            "old",
+            thresholds=[8],
+            rows=[
+                ["empty", 0, 0, 2, 0, 1],
+                ["prefill", 8, 16, 21, 0, 2],
+                ["restore", 4, 0, 4, 49, 3],
+                ["save", 4, 0, 9, 49, 4],
+                ["prefill", 8, 16, 25, 0, 5],
+            ],
+        )
+        for i in range(800):
+            p.add("prefill", i, 4, 3)
+        counts = p.basis()["observations"]
+        self.assertEqual(counts, {"empty": 1, "restore": 1, "save": 1, "prefill": 194})
+        self.assertEqual(p.image_size(4), 49)
+        self.assertEqual(p.prefill(8, 16), 23)
+        self.assertIsNone(p.restore(4))
+        again = Profile("old", thresholds=[8], rows=json.loads(json.dumps(p.rows)))
+        self.assertEqual(again.rows, [tuple(row) for row in p.rows])
+        self.assertEqual(again.basis(), p.basis())
+        self.assertIsNone(Profile("fresh").image_size(4))
+
+    def test_two_absolute_lattices_at_manual_and_restore_boundaries(self):
+        for args, expected in [
+            ((0, 12, 25, 4, 64, []), [4, 8, 12]),
+            ((3, 13, 25, 4, 8, [8]), [4, 12, 16, 24]),
+            ((5, 12, 21, 16, 4, []), [16, 20]),
+            ((7, 7, 15, 4, 8, []), [8]),
+            ((4, 12, 12, 4, 4, [8]), [12]),
+        ]:
+            self.assertEqual(capture_positions(*args), expected)
 
 
 class Replies:
@@ -229,6 +264,35 @@ class Integration(unittest.TestCase):
             17, [e["position"] for e in r["checkpoint"]["events"] if e["status"] == "saved"]
         )
 
+    def test_edit_preview_is_the_native_capture_schedule_on_interval_change(self):
+        class Calibration(Linear):
+            def image_size(self, position):
+                return 33 + 4 * position
+
+            def add(self, *args):
+                pass
+
+        self.m = Manager(self.s, "fixed", 99)
+        seed = "abcdefghijklmnopqrstuvwx"
+        self.do("turn", messages=[dict(role="user", content=seed)], max_tokens=1)
+        self.m = Manager(self.s, "auto", 4)
+        self.m.cp.model = Calibration()
+        self.do("turn", messages=[dict(role="user", content=seed + "y")], max_tokens=1)
+        msg = [dict(role="user", content="abcdefghijkZYXWVUTSRQPON")]
+        data = pack(self.n.render(msg))
+        preview = self.m.cp.preview(self.s.branch(), len(data) // 4, start=0, prefix=data)
+        out = self.do("turn", messages=msg, max_tokens=1)["checkpoint"]
+        self.assertEqual(
+            (preview["common_prefix"], out["return_interval"], out["interval_tokens"]), (12, 4, 64)
+        )
+        self.assertEqual(preview["plan_id"], out["plan_id"])
+        for k in ("attempt_positions", "preflight_refusals"):
+            self.assertEqual(preview["after_plan_forecast"][k], out[k])
+        self.assertEqual(out["attempt_positions"], [4, 8, 12])
+        self.assertEqual(
+            [e["position"] for e in out["events"] if e["status"] == "saved"], [4, 8, 12]
+        )
+
     def test_before_on_after_edits_and_zero_suffix(self):
         for p in (7, 8, 9):
             self.do("turn", messages=[dict(role="user", content="abcdefghijkl")], max_tokens=1)
@@ -284,6 +348,24 @@ class Integration(unittest.TestCase):
         self.assertLessEqual(sum(p.stat().st_size for p in self.n.images.glob("*.slot")), total)
         self.do("release", kind="branch", name="sibling")
         self.assertEqual(self.s.db.execute("SELECT COUNT(*) FROM anchor_refs").fetchone()[0], 3)
+
+    def test_inconsistent_final_receipt_discards_every_incompatible_capture(self):
+        previous = self.n.generate
+
+        def wrong(ids, maximum, emit):
+            result = previous(ids, maximum, emit)
+            result["sampled"][0] = 66
+            return result
+
+        with patch.object(self.n, "generate", side_effect=wrong), self.assertRaises(Error) as err:
+            self.do("turn", text="abcd", max_tokens=9)
+        self.assertEqual(err.exception.code, "prefix_mismatch")
+        self.assertEqual(self.s.branch()["gen"], 0)
+        positions = [
+            n for n, in self.s.db.execute("SELECT length(tokens)/4 FROM anchors ORDER BY 1")
+        ]
+        self.assertEqual(positions, [4])
+        self.assertEqual(self.s.listing()["resident_images"], 1)
 
     def test_failed_stage_keeps_the_preceding_turn_committable(self):
         # read_image's disk failure contract drains the full admitted export.

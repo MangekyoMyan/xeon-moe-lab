@@ -15,13 +15,14 @@ import signal
 import subprocess
 import sys
 import time
-from native import Connection, Native, digest, proc_id
+from native import Connection, Error, Native, digest, proc_id
 from branchctl import DEFAULT_INTERVAL
 from branchctl import add_checkpoint_arguments
+from slot_geometry import SlotGeometry
 
 HERE = Path(__file__).resolve().parent
 LAB = Path("/home/codex/projects/llm-lab")
-DEFAULT = LAB / "checkpoint-v2-20261128"
+DEFAULT = LAB / "checkpoint-long-context-20261130"
 sys.path.insert(0, str(LAB / "normal24-timeline-20261124"))
 import study
 import prefill
@@ -76,7 +77,7 @@ def protected_worker(run):
 
 
 @contextlib.contextmanager
-def engine(workspace, store, run, observed=False, stock=False):
+def engine(workspace, store, run, observed=False, stock=False, *, geometry=SlotGeometry()):
     private(store)
     private(store / "images")
     private(run)
@@ -87,6 +88,7 @@ def engine(workspace, store, run, observed=False, stock=False):
     key.write_text(secrets.token_urlsafe(40) + "\n")
     private(key, False)
     cfg = prefill.cfg_for(128)
+    geometry.apply(cfg)
     cmd = cfg["command"]
     cmd[cmd.index("--host") + 1] = str(sock)
     cfg["host"] = str(sock)
@@ -183,7 +185,7 @@ def engine(workspace, store, run, observed=False, stock=False):
                 "server_impl": impl_hash,
                 "slot_format": "GGSQ4/server_tokens1/DSV4-full/text"
                 + ("/XKV1" if use_layout else ""),
-                "context": 131072,
+                **geometry.identity(),
                 "vocab": 129280,
                 "offload_thresholds": [128, 128],
                 "threads": [24, 24],
@@ -195,6 +197,7 @@ def engine(workspace, store, run, observed=False, stock=False):
                 "unix_socket": str(sock),
                 "private_key_file": str(key),
                 "image_dir": str(store / "images"),
+                "geometry": geometry.describe(),
             }
             record(run / "binding.json", binding)
             private(run / "binding.json", False)
@@ -247,11 +250,15 @@ def manager(
     coverage_policy="all_history",
     recent_window_tokens=4096,
     checkpoint_budget_mib=None,
+    endpoint=None,
+    startup_progress=None,
 ):
     from branchctl import rpc
 
     owner = LAB.stat()
     path = HERE / "branchctl.py" if test_module is None else test_module
+    endpoint = store if endpoint is None else endpoint
+    private(endpoint)
     with log_path.open("x") as log:
         proc = subprocess.Popen(
             [
@@ -263,6 +270,11 @@ def manager(
                 "serve",
                 "--binding",
                 str(binding),
+                *(
+                    ["--endpoint-dir", str(endpoint), "--defer-recovery"]
+                    if test_module is None
+                    else []
+                ),
                 "--checkpoint-mode",
                 checkpoint_mode,
                 "--checkpoint-interval-tokens",
@@ -290,12 +302,28 @@ def manager(
             deadline = time.monotonic() + 600
             while proc.poll() is None and time.monotonic() < deadline:
                 try:
-                    status = rpc(store, {"op": "status"})
+                    status = rpc(endpoint, {"op": "status"}, expected_pid=proc.pid)
                     break
                 except (FileNotFoundError, ConnectionRefusedError):
                     time.sleep(0.1)
             else:
                 raise RuntimeError(f"manager failed to start; see {log_path}")
+            if test_module is None and status["mode"] == "invalid":
+                try:
+                    recovery = rpc(
+                        endpoint,
+                        {"op": "recover", "ticket": status["ticket"]},
+                        progress=startup_progress,
+                        expected_pid=proc.pid,
+                    )
+                    for issue in recovery.get("ram_rehydration_issues", []):
+                        print("RAM rehydration", issue, file=sys.stderr, flush=True)
+                except Error as exc:
+                    mode = rpc(endpoint, {"op": "status"}, expected_pid=proc.pid)["mode"]
+                    if mode not in ("invalid", "uncertain") and not (
+                        exc.code == "stale" and mode == "ready"
+                    ):
+                        raise
             yield proc
         finally:
             if proc.poll() is None:
@@ -340,16 +368,36 @@ def main():
     p.add_argument("action", choices=["open", "worker"])
     p.add_argument("--workspace", type=Path, default=DEFAULT)
     p.add_argument("--run", type=Path)
+    p.add_argument("--context-tokens", type=int, default=SlotGeometry().context)
+    p.add_argument("--ubatch-tokens", type=int)
+    p.add_argument(
+        "--text-only",
+        action="store_true",
+        help="omit the vision projector from this dedicated slot",
+    )
     add_checkpoint_arguments(p)
     a = p.parse_args()
+    try:
+        geometry = SlotGeometry(
+            a.context_tokens,
+            min(1024, a.context_tokens) if a.ubatch_tokens is None else a.ubatch_tokens,
+            a.text_only,
+        )
+    except ValueError as exc:
+        p.error(str(exc))
     if os.geteuid() != 0 or not __debug__:
         raise SystemExit("run this hardware launcher with sudo and normal Python assertions")
     if a.action == "worker":
         return protected_worker(a.run)
     workspace = a.workspace.resolve()
-    store = workspace / "user-store"
+    store = geometry.store(workspace)
+    endpoint = workspace / "user-store"
     label = "interactive-" + str(int(time.time()))
     run = workspace / "runs" / label
+    if any(
+        len(os.fsencode(path)) >= 107 for path in (run / "native.sock", endpoint / "manager.sock")
+    ):
+        p.error("choose a shorter workspace path for the private Unix sockets")
     if not (workspace / "BEFORE.json").exists():
         if study.adopt.unit()["ActiveState"] == "active":
             subprocess.run(
@@ -388,7 +436,7 @@ def main():
         signal.signal(sig, stop)
     try:
         with window(workspace, "BRANCH-CLI"):
-            with engine(workspace, store, run) as binding, manager(
+            with engine(workspace, store, run, geometry=geometry) as binding, manager(
                 store,
                 binding,
                 run / "manager.log",
@@ -398,9 +446,11 @@ def main():
                 coverage_policy=a.coverage_policy,
                 recent_window_tokens=a.recent_window_tokens,
                 checkpoint_budget_mib=a.checkpoint_budget_mib,
+                endpoint=endpoint,
+                startup_progress=lambda e: print("Recovering:", e, file=sys.stderr, flush=True),
             ) as worker:
                 print(
-                    f"Branch CLI ready. In a second terminal:\npython3 {HERE/'branchctl.py'} --store {store} list",
+                    f"Branch CLI ready. In a second terminal:\npython3 {HERE/'branchctl.py'} --store {endpoint} list",
                     flush=True,
                 )
                 print(

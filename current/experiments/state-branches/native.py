@@ -51,6 +51,19 @@ def unpack(raw):
     return a.tolist()
 
 
+def common_tokens(first, second):
+    """Length of the common prefix of two packed int32 token sequences."""
+    if second.startswith(first):
+        return len(first) // 4
+    if first.startswith(second):
+        return len(second) // 4
+    return next(
+        i
+        for i, (x, y) in enumerate(zip(memoryview(first).cast("i"), memoryview(second).cast("i")))
+        if x != y
+    )
+
+
 def observe_prefill(native, timings):
     observer = getattr(native, "prefill_observer", None)
     if observer is not None:
@@ -83,6 +96,35 @@ def sync_dir(path):
 def proc_id(pid):
     ticks = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
     return f"{Path('/proc/sys/kernel/random/boot_id').read_text().strip()}:{pid}:{ticks}"
+
+
+def completion_events(resp, phase, progress):
+    for line in resp:
+        if line.startswith(b":"):
+            if progress:
+                progress({"phase": phase, "kind": "native_heartbeat"})
+            continue
+        if not line.startswith(b"data:"):
+            continue
+        payload = line[5:].strip()
+        if payload == b"[DONE]":
+            continue
+        v = json.loads(payload)
+        if "error" in v:
+            raise Error("generation_failed", "native stream returned an error", native=v["error"])
+        if "prompt_progress" in v:
+            if progress:
+                counts = v["prompt_progress"]
+                progress(
+                    {
+                        "phase": phase,
+                        "kind": "prompt_progress",
+                        **{k: counts[k] for k in ("processed", "cache", "total") if k in counts},
+                    }
+                )
+            if not v.get("stop") and not v.get("content"):
+                continue
+        yield v
 
 
 class Connection(http.client.HTTPConnection):
@@ -118,6 +160,14 @@ class Native:
         self.identity = b["identity"]
         self.compat = hashlib.sha256(encode(self.identity).encode()).hexdigest()
         self.limit = self.identity["context"]
+        self.geometry = b.get(
+            "geometry", self.identity.get("batch_geometry", {"context": self.limit})
+        )
+        if (
+            self.geometry.get("context") != self.limit
+            or self.identity.get("batch_geometry", self.geometry) != self.geometry
+        ):
+            raise Error("wrong_runtime", "binding and compatibility geometry disagree")
         self.vocab = self.identity["vocab"]
         self.key = Path(b["private_key_file"]).read_text().strip()
         self.images.mkdir(mode=0o700, exist_ok=True, parents=True)
@@ -128,7 +178,9 @@ class Native:
         if len(slots) != 1 or slots[0]["n_ctx"] != self.limit or slots[0].get("speculative"):
             raise Error(
                 "wrong_runtime",
-                "one text slot with the matching context and no speculation is required",
+                "one text slot with the requested context and no speculation is required",
+                requested_context=self.limit,
+                actual_context=[v.get("n_ctx") for v in slots],
             )
 
     def call(self, method, route, body=None, consume=None):
@@ -212,18 +264,35 @@ class Native:
             path.unlink(missing_ok=True)
             raise
 
-    def restore(self, sha, tokens, size):
-        reply = self.call("POST", "/slots/0?action=restore", {"filename": sha + ".slot"})
-        if reply.get("n_restored") * 4 != len(tokens) or reply.get("n_read") != size:
+    def restore(self, sha, tokens, size, *, resident=False):
+        filename = (".ram-" if resident else "") + sha + ".slot"
+        reply = self.call("POST", "/slots/0?action=restore", {"filename": filename})
+        if (resident or "filename" in reply) and reply.get("filename") != filename:
+            raise Error("restore_receipt", "native restore acknowledged a different image")
+        if reply.get("n_restored") != len(tokens) // 4 or reply.get("n_read") != size:
             raise Error(
                 "restore_receipt", "native restore returned a different size or token count"
             )
+
+        return {k: reply[k] for k in ("filename", "n_restored", "n_read", "timings") if k in reply}
 
     def replay(self, tokens, cache):
         if not tokens:
             self.erase()
             return 0
         ids = unpack(tokens)
+
+        def consume(resp):
+            final = None
+            for event in completion_events(resp, "replay", getattr(self, "on_progress", None)):
+                if event.get("stop"):
+                    final = event
+            if final is None:
+                raise Uncertain(
+                    "native_outcome_unknown", "replay stream ended without a final receipt"
+                )
+            return final
+
         v = self.call(
             "POST",
             "/completion",
@@ -233,9 +302,12 @@ class Native:
                 "n_predict": 1,
                 "cache_prompt": cache,
                 "temperature": 0,
-                "return_tokens": True,
-                "response_fields": ["timings", "tokens_cached"],
+                "stream": True,
+                "return_progress": bool(getattr(self, "on_progress", None)),
+                "sse_ping_interval": 30,
+                "response_fields": ["stop", "timings", "tokens_cached"],
             },
+            consume,
         )
         t = v["timings"]
         if v["tokens_cached"] != len(ids) or t["prompt_n"] + t["cache_n"] != len(ids):
@@ -253,17 +325,7 @@ class Native:
             first = None
             last = None
             partial_ids = 0
-            for line in resp:
-                if not line.startswith(b"data:"):
-                    continue
-                payload = line[5:].strip()
-                if payload == b"[DONE]":
-                    continue
-                v = json.loads(payload)
-                if "error" in v:
-                    raise Error(
-                        "generation_failed", "native stream returned an error", native=v["error"]
-                    )
+            for v in completion_events(resp, "prefill", getattr(self, "on_progress", None)):
                 if v.get("stop"):
                     last = v
                 else:
@@ -320,6 +382,8 @@ class Native:
                 "cache_prompt": True,
                 "return_tokens": True,
                 "stream": True,
+                "return_progress": bool(getattr(self, "on_progress", None)),
+                "sse_ping_interval": 30,
                 "response_fields": fields,
             },
             consume,

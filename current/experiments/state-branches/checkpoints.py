@@ -4,8 +4,8 @@ import contextlib
 import hashlib
 import time
 
-from native import Error, Uncertain, digest, image_tokens, pack, unpack
-from planner import Config, Profile, plan, resume_route
+from native import Error, Uncertain, common_tokens, digest, image_tokens, pack, unpack
+from planner import Config, Profile, plan, resume_route, restore_cost
 from prefix_io import boundaries, exchange, read_image
 from storage import uid
 
@@ -31,6 +31,8 @@ class Checkpoints:
         *,
         start=None,
         prefix=None,
+        common=None,
+        return_interval=None,
         config=None,
         return_position=None,
         empty_suffix=False,
@@ -42,6 +44,10 @@ class Checkpoints:
             raise Error(
                 "history", "history must be within the context and cover the starting position"
             )
+        if common is None:
+            common = common_tokens(branch["tokens"], data) if prefix is not None else progress
+        if type(common) is not int or not 0 <= progress <= common <= min(h, len(data) // 4):
+            raise Error("common_prefix", "invalid replay start, common prefix or history")
         rows = self.anchors.inventory(branch, data, self.protect)
         v = plan(
             config or self.cfg,
@@ -52,6 +58,8 @@ class Checkpoints:
             self.s.control()["budget"],
             self.model,
             self.memory.get(branch["id"]),
+            common=common,
+            return_interval=return_interval,
         )
         v["resource_accounting"] = {
             "disk_images": {
@@ -70,6 +78,11 @@ class Checkpoints:
             "vram": {"retained_increment_bytes": None, "peak_increment_bytes": None},
             "fixed_pool": "unsupported",
         }
+        v["resource_accounting"]["ram"]["retained_full_image_bytes"] = sum(
+            x["bytes"] for x in rows.values() if x.get("ram")
+        )
+        v["slot_geometry"] = getattr(self.n, "geometry", {"context": self.n.limit})
+        v["remaining_positions_at_history"] = self.n.limit - h
         v["branch_generation"] = branch["gen"]
         v["catalog_revision"] = self.s.control()["rev"]
         v["plan_id"] = hashlib.sha256(
@@ -93,6 +106,7 @@ class Checkpoints:
                 v["currently_available"],
                 self.model,
                 strict=empty_suffix,
+                ram_positions=v["ram_positions"],
                 capture_interval=(
                     stride
                     if (config or self.cfg).mode != "off" and v["capacity"]["new_save_possible"]
@@ -109,7 +123,7 @@ class Checkpoints:
             )
         return v
 
-    def select(self, branch, data, goal, *, strict=False):
+    def select(self, branch, data, goal, *, strict=False, prefer_head=False):
         begin = time.monotonic_ns()
         candidates = [
             r
@@ -139,6 +153,8 @@ class Checkpoints:
         budget = self.s.control()["budget"]
         rows = self.anchors.inventory(branch, data, self.protect)
         can_write = sum(item["bytes"] for item in rows.values() if item["protected"]) < budget
+        tier = None
+        native_receipt = None
         while True:
             positions = {len(r["tokens"]) // 4 for r in available}
             stride = self.memory.get(branch["id"], {}).get("interval", self.cfg.interval)
@@ -147,19 +163,36 @@ class Checkpoints:
                 positions,
                 self.model,
                 strict=strict,
+                ram_positions={
+                    len(v["tokens"]) // 4 for v in available if rows.get(v["sha"], {}).get("ram")
+                },
                 capture_interval=stride if self.cfg.mode != "off" and can_write else 0,
             )
+            if (
+                prefer_head
+                and not strict
+                and any(
+                    v["id"] == branch["head"]
+                    and len(v["tokens"]) == goal * 4
+                    and rows.get(v["sha"], {}).get("ram")
+                    for v in available
+                )
+            ):
+                c, estimated, source = goal, restore_cost(self.model, goal, {goal}), "resident_head"
             r = next((r for r in available if len(r["tokens"]) == 4 * c), None)
             chosen_ns = time.monotonic_ns()
             if r is None:
                 self.n.erase()
+                tier = None
                 checked_ns = chosen_ns
                 break
             try:
-                status = self.s.valid(r, True)
+                status, tier = self.s.image_source(r, True)
                 checked_ns = time.monotonic_ns()
                 if status == "available":
-                    self.n.restore(r["sha"], r["tokens"], r["bytes"])
+                    restored = self.s.restore_image(r, tier)
+                    tier = restored["restore_tier"]
+                    native_receipt = restored["native_restore_receipt"]
                     break
             except Uncertain:
                 raise
@@ -170,11 +203,17 @@ class Checkpoints:
         ready = time.monotonic_ns()
         if not skipped:
             self.model.add(
-                "restore" if c else "empty", c, 0, (ready - begin) / 1e6, r["bytes"] if r else 0
+                ("ram_restore" if tier == "host_ram" else "restore") if c else "empty",
+                c,
+                0,
+                (ready - begin) / 1e6,
+                r["bytes"] if r else 0,
             )
         return r, dict(
             from_snapshot=r["id"] if r else None,
             from_position=c,
+            restore_tier=tier or "empty",
+            native_restore_receipt=native_receipt,
             skipped=skipped,
             strategy=source,
             estimated_ms=estimated,
@@ -191,6 +230,9 @@ class Checkpoints:
         pos = event["position"]
         size = event["bytes"]
         n = self.n
+        notify = getattr(n, "on_progress", None)
+        if notify and size:
+            notify({"phase": "checkpoint", "kind": "boundary", "position": pos, "bytes": size})
         data = state["data"]
         previous = state.get("evaluated", b"")
         now = event["arrived_ns"]
@@ -231,7 +273,7 @@ class Checkpoints:
                     )
                 sha = digest(path)
                 sid = self.anchors.publish(state["branch"], ids, path, sha, size)
-                state["written"].append((sid, ids))
+                state["written"].append((sid, pos))
                 state["evaluated"] = ids
                 event.update(status="saved", snapshot_id=sid, sha=sha)
             else:
@@ -256,19 +298,20 @@ class Checkpoints:
     @contextlib.contextmanager
     def processing(self, branch, data, start, horizon, common, route):
         # A forecast uses only reachable future points. A reverse edit starts a new traversal at c.
-        profile = self.preview(branch, horizon, start=start, prefix=data)
+        profile = self.preview(
+            branch,
+            horizon,
+            start=start,
+            prefix=data,
+            common=common,
+            return_interval=route.get("return_interval"),
+        )
         self.memory[branch["id"]] = profile["hysteresis_after"]
-        # An already resident image of the exact input path can be reused. Beyond model input
-        # the actual generated tokens are unknown until evaluated by the backend.
-        known = {len(r["tokens"]) // 4 for r in self.anchors.matching(branch, data)}
         interval = profile["chosen_interval"]
-        return_stride = route.get("return_interval", interval)
-        replay_grid = range((start // return_stride + 1) * return_stride, common + 1, return_stride)
-        forward_grid = range((common // interval + 1) * interval, horizon + 1, interval)
-        captures = [p for grid in (replay_grid, forward_grid) for p in grid if p not in known]
-        denied = [] if profile["capacity"]["new_save_possible"] else captures
-        if denied:
-            captures = []
+        return_stride = profile["return_interval"]
+        forecast = profile["after_plan_forecast"]
+        captures = forecast["attempt_positions"]
+        denied = forecast["preflight_refusals"]
         stops = set(captures)
         if common > start:
             stops.add(common)
@@ -299,16 +342,24 @@ class Checkpoints:
                 expected=start,
                 reported=tm["cache_n"],
             )
-        for sid, ids in state["written"]:
-            if not actual.startswith(ids):
-                self.s.db.execute(
-                    "DELETE FROM anchor_refs WHERE branch=? AND anchor=?", (branch["id"], sid)
+        longest = state.get("evaluated")
+        if longest is not None and not actual.startswith(longest):
+            # Each new saved prefix was checked against its predecessor at capture time.
+            # Keeping the longest prefix and the small list of IDs suffices for the final check.
+            valid = common_tokens(actual, longest)
+            rejected = [(branch["id"], sid) for sid, pos in state["written"] if pos > valid]
+            with self.s.tx():
+                self.s.db.executemany(
+                    "DELETE FROM anchor_refs WHERE branch=? AND anchor=?", rejected
                 )
-                raise Error(
-                    "prefix_mismatch",
-                    "published prefix differs from final native receipt",
-                    snapshot=sid,
-                )
+                self.anchors.collect_unused()
+                self.s.collect()
+            self.s.clean_files()
+            raise Error(
+                "prefix_mismatch",
+                "published prefix differs from the final receipt",
+                rejected=[sid for _, sid in rejected],
+            )
         reached = [e["position"] for e in state["events"]]
         if reached != sorted(q for q in stops if start < q <= len(actual) // 4):
             raise Error("missing_boundary", "backend omitted a planned processed boundary")
@@ -399,7 +450,7 @@ class Checkpoints:
     def place(self, branch):
         data = branch["tokens"]
         goal = len(data) // 4
-        r, route = self.select(branch, data, goal)
+        r, route = self.select(branch, data, goal, prefer_head=True)
         c = route["from_position"]
         if goal > c:
             with self.processing(branch, data, c, goal, goal, route) as state:

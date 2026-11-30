@@ -7,6 +7,7 @@ import json
 import math
 import statistics
 import time
+from collections import defaultdict, deque
 from dataclasses import asdict, dataclass
 
 
@@ -45,29 +46,50 @@ class Config:
 class Profile:
     """One build/configuration and local warm disk. Invalid or failed events are never learned."""
 
+    window_size = 192
+    kinds = ("empty", "restore", "prefill", "save", "ram_restore")
+
     def __init__(self, runtime, thresholds=(), rows=()):
         self.runtime = runtime
         self.cuts = sorted(set(x for x in thresholds if type(x) is int and x > 0))
-        self.rows = list(rows)[-192:]
+        self._windows = defaultdict(lambda: deque(maxlen=self.window_size))
+        self._serial = 0
         self._cost = functools.lru_cache(32768)(self._estimate)
+        for row in rows:
+            if isinstance(row, (tuple, list)) and len(row) == 6:
+                self._remember(*row)
+
+    @property
+    def rows(self):
+        # Stable even if two samples have the same timestamp or the host clock steps back.
+        return [
+            row for _, row in sorted(entry for group in self._windows.values() for entry in group)
+        ]
+
+    def _bucket(self, kind, length):
+        return kind, bisect.bisect_right(self.cuts, length) if kind == "prefill" else 0
 
     def add(self, kind, position, length, ms, size=0):
+        if self._remember(kind, position, length, ms, size, time.time()):
+            self._cost.cache_clear()
+
+    def _remember(self, kind, position, length, ms, size, timestamp):
         if (
-            kind not in ("empty", "restore", "prefill", "save")
+            kind not in self.kinds
             or not valid_ms(ms)
             or any(type(x) is not int or x < 0 for x in (position, length, size))
             or (kind == "prefill" and not length)
+            or type(timestamp) not in (int, float)
+            or not (0 <= timestamp < math.inf)
         ):
-            return
-        self.rows.append((kind, position, length, ms, size, time.time()))
-        self.rows = self.rows[-192:]
-        self._cost.cache_clear()
+            return False
+        group = self._windows[self._bucket(kind, length)]
+        group.append((self._serial, (kind, position, length, ms, size, timestamp)))
+        self._serial += 1
+        return True
 
     def _estimate(self, kind, position, length):
-        samples = [r for r in self.rows if r[0] == kind]
-        if kind == "prefill":
-            band = bisect.bisect_right(self.cuts, length)
-            samples = [r for r in samples if bisect.bisect_right(self.cuts, r[2]) == band]
+        samples = [row for _, row in self._windows.get(self._bucket(kind, length), ())]
         # Bounded local interpolation/extrapolation. Prefer nearby context and length.
         samples = [
             r
@@ -93,6 +115,9 @@ class Profile:
     def restore(self, c):
         return self._cost("restore" if c else "empty", c, 0)
 
+    def ram_restore(self, c):
+        return self._cost("ram_restore", c, 0)
+
     def prefill(self, c, length):
         return self._cost("prefill", c, length) if length else 0.0
 
@@ -101,45 +126,51 @@ class Profile:
 
     def image_size(self, position):
         samples = [
-            r
-            for r in self.rows
-            if r[4]
-            and r[0] in ("restore", "save")
-            and max(position + 256, r[1] + 256) <= 4 * min(position + 256, r[1] + 256)
+            (abs(row[1] - position), serial, row[4])
+            for kind in ("restore", "save", "ram_restore")
+            for serial, row in self._windows.get((kind, 0), ())
+            if row[4] and max(position + 256, row[1] + 256) <= 4 * min(position + 256, row[1] + 256)
         ]
-        if not samples:
-            return None
-        nearest = sorted(samples, key=lambda r: abs(r[1] - position))[:3]
-        return max(r[4] for r in nearest)
+        return max((size for _, _, size in sorted(samples)[:3]), default=None)
 
     def basis(self):
+        rows = self.rows
+        lengths = [r[2] for r in rows if r[0] == "prefill"]
         return {
             "runtime": self.runtime,
-            "samples": len(self.rows),
+            "samples": len(rows),
             "observations": {
-                kind: sum(r[0] == kind for r in self.rows)
-                for kind in ("empty", "restore", "prefill", "save")
+                kind: sum(r[0] == kind for r in rows)
+                for kind in self.kinds
+                if kind != "ram_restore" or (kind, 0) in self._windows
             },
-            "last_observed_unix": self.rows[-1][5] if self.rows else None,
-            "context_range": (
-                [min(r[1] for r in self.rows), max(r[1] for r in self.rows)] if self.rows else None
-            ),
-            "prefill_length_range": (
-                [
-                    min(r[2] for r in self.rows if r[0] == "prefill"),
-                    max(r[2] for r in self.rows if r[0] == "prefill"),
-                ]
-                if any(r[0] == "prefill" for r in self.rows)
-                else None
-            ),
+            "per_kind_or_prefill_band_limit": self.window_size,
+            "last_observed_unix": rows[-1][5] if rows else None,
+            "context_range": [min(r[1] for r in rows), max(r[1] for r in rows)] if rows else None,
+            "prefill_length_range": [min(lengths), max(lengths)] if lengths else None,
             "image_forecast": "largest of the nearest three image observations within the context band; independent future blobs",
             "route_cuts": self.cuts,
             "basis": "median of 2–6 nearby ordinary warm observations; context and replay length within factor 4, same dispatch band; locally linear in replay length",
         }
 
 
+def restore_cost(costs, position, ram_positions):
+    if position in ram_positions:
+        predictor = getattr(costs, "ram_restore", None)
+        return predictor(position) if predictor else None
+    return costs.restore(position)
+
+
 def resume_route(
-    p, available, costs, *, strict=False, boundaries=(), missing=(), capture_interval=0
+    p,
+    available,
+    costs,
+    *,
+    strict=False,
+    boundaries=(),
+    missing=(),
+    capture_interval=0,
+    ram_positions=(),
 ):
     """Use this same function for actual restores and the two forecast scenarios."""
     candidates = [c for c in available if 0 < c <= p and not (strict and c == p)]
@@ -148,7 +179,7 @@ def resume_route(
         return (0, costs.restore(0), "empty")
 
     def total(c):
-        value = costs.restore(c)
+        value = restore_cost(costs, c, ram_positions)
         if value is None:
             return None
         at = c
@@ -222,7 +253,9 @@ def eviction(rows, need, budget, domain, incoming=None):
     return removed
 
 
-def evaluate(domain, available, costs, target, interval=0, *, capture_allowed=False):
+def evaluate(
+    domain, available, costs, target, interval=0, *, capture_allowed=False, ram_positions=()
+):
     lo, hi = domain
     points = sorted(set(available))
     count = hi - lo + 1
@@ -251,7 +284,11 @@ def evaluate(domain, available, costs, target, interval=0, *, capture_allowed=Fa
         # Valid files already covering the lattice need no fresh save. New captures, if any,
         # split the re-prefill and their synchronous publication blocks prefix availability.
         c, ms, _ = resume_route(
-            p, points, costs, capture_interval=interval if capture_allowed else 0
+            p,
+            points,
+            costs,
+            capture_interval=interval if capture_allowed else 0,
+            ram_positions=ram_positions,
         )
         max_replay = max(max_replay, p - c)
         if ms is None:
@@ -295,8 +332,43 @@ def evaluate(domain, available, costs, target, interval=0, *, capture_allowed=Fa
     )
 
 
-def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *, available=None):
+def capture_positions(start, common, horizon, return_interval, forward_interval, available):
+    """Absolute positions on (start,common] and (common,horizon], excluding resident points."""
+    known = set(available)
+    replay = range((start // return_interval + 1) * return_interval, common + 1, return_interval)
+    forward = range(
+        (common // forward_interval + 1) * forward_interval, horizon + 1, forward_interval
+    )
+    return [p for part in (replay, forward) for p in part if p not in known]
+
+
+def plan(
+    config,
+    branch,
+    start,
+    history,
+    rows,
+    budget,
+    costs,
+    hysteresis=None,
+    *,
+    available=None,
+    common=None,
+    return_interval=None,
+):
     domain = config.domain(history)
+    hysteresis = hysteresis or {}
+    common = start if common is None else common
+    if return_interval is None:
+        return_interval = (
+            hysteresis.get("interval", config.interval)
+            if config.mode == "auto"
+            else config.interval
+        )
+    if type(common) is not int or not 0 <= start <= common <= history:
+        raise ValueError("require start <= common prefix <= assumed history")
+    if type(return_interval) is not int or return_interval < 1:
+        raise ValueError("positive return interval required")
     present = sorted(
         set(
             available
@@ -304,10 +376,10 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
             else (p for r in rows.values() for p in r["positions"])
         )
     )
+    ram_positions = {pos for r in rows.values() if r.get("ram") for pos in r["positions"]}
     total = sum(r["bytes"] for r in rows.values())
     baseline = sum(r["bytes"] for r in rows.values() if r.get("baseline"))
     pinned = sum(r["bytes"] for r in rows.values() if r["protected"])
-    hysteresis = hysteresis or {}
     intervals = {config.interval}
     if config.mode == "auto" and costs.basis()["observations"].get("prefill", 0) >= 2:
         intervals.update(max(1, config.interval * 2**power // 4) for power in range(0, 7))
@@ -315,25 +387,20 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
     def project(interval):
         kept = dict(rows)
         positions = []
-        attempts = []
+        grid = (
+            capture_positions(start, common, history, return_interval, interval, present)
+            if config.mode != "off"
+            else []
+        )
+        refused = grid if pinned >= budget else []
+        attempts = [] if refused else grid
         peak = total
         optional_peak = total - baseline
         known = True
-        room = True
-        # These points are reachable on this *future traversal*, including replay.
-        grid = (
-            range((start // interval + 1) * interval, history + 1, interval)
-            if config.mode != "off"
-            else ()
-        )
-        # Keep preview bounded even for a one-token lattice over a six-figure horizon.
-        # The exact execution lattice still goes to the native cursor. The dense capacity
-        # forecast is explicitly unknown instead of simulating hundreds of thousands of evictions.
-        dense = len(grid) > 2048
-        for p in grid:
-            if p in present:
-                continue
-            attempts.append(p)
+        room = not refused
+        # Keep dense projections bounded; the native cursor still receives the exact positions.
+        dense = len(attempts) > 2048
+        for p in attempts:
             if dense:
                 known = False
                 continue
@@ -364,6 +431,7 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
             config.target_ms,
             interval,
             capture_allowed=config.mode != "off" and pinned < budget and not dense,
+            ram_positions=ram_positions,
         )
         if not known and not dense:
             forecast.update(
@@ -387,6 +455,7 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
         return dict(
             interval=interval,
             attempt_positions=attempts,
+            preflight_refusals=refused,
             expected_saved=positions,
             expected_retained=after,
             retained_bytes=sum(v["bytes"] for v in kept.values()) if known else None,
@@ -432,9 +501,6 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
     ):
         winner = old
     next_state = dict(interval=winner["interval"], pending=preferred, count=min(count, 2))
-    return_interval = (
-        hysteresis.get("interval", config.interval) if config.mode == "auto" else config.interval
-    )
     dense_current = config.mode != "off" and history // return_interval > 2048
     current = evaluate(
         domain,
@@ -443,6 +509,7 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
         config.target_ms,
         return_interval,
         capture_allowed=config.mode != "off" and pinned < budget and not dense_current,
+        ram_positions=ram_positions,
     )
     if dense_current:
         current.update(
@@ -455,14 +522,16 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
             max_replay_tokens=None,
         )
     body = dict(
-        schema_version=2,
+        schema_version=3,
         branch=branch,
         config=asdict(config),
         requested_range=domain,
         start=start,
+        common_prefix=common,
         assumed_history=history,
         return_interval=return_interval,
         currently_available=present,
+        ram_positions=sorted(ram_positions),
         current=current,
         after_plan_forecast=winner,
         chosen_interval=winner["interval"],
@@ -500,7 +569,10 @@ def plan(config, branch, start, history, rows, budget, costs, hysteresis=None, *
         body["reasons"].append("protected_capacity")
     if dense_current:
         body["reasons"].append("dense_grid_time_estimate_unknown")
-    if all((v := costs.restore(c)) is not None and v > config.target_ms for c in [0, *present]):
+    if all(
+        (v := restore_cost(costs, c, ram_positions)) is not None and v > config.target_ms
+        for c in [0, *present]
+    ):
         body["reasons"].append("restore_alone_over_target")
     if winner["budget_feasible"] is False:
         body["reasons"].append("capacity_or_coverage_eviction")

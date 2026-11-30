@@ -8,7 +8,8 @@ import re
 import sqlite3
 import time
 import uuid
-from native import Error, digest, encode, image_tokens, sync_dir
+from native import Error, Uncertain, digest, encode, image_tokens, sync_dir
+from resident import ResidentImages
 
 
 def uid():
@@ -47,11 +48,14 @@ class Store:
           CREATE TABLE IF NOT EXISTS snapshots(id TEXT PRIMARY KEY, parent TEXT, compat TEXT, tokens BLOB, pending BLOB,
              messages TEXT, sha TEXT, bytes INTEGER, created REAL);
           CREATE TABLE IF NOT EXISTS marks(name TEXT PRIMARY KEY, sid TEXT NOT NULL, pin INTEGER);
+          CREATE TABLE IF NOT EXISTS ram_marks(name TEXT PRIMARY KEY, sid TEXT NOT NULL, sha TEXT NOT NULL);
+          CREATE INDEX IF NOT EXISTS ram_marks_sha ON ram_marks(sha);
           CREATE TABLE IF NOT EXISTS blobs(sha TEXT PRIMARY KEY, bytes INTEGER NOT NULL, resident INTEGER, used REAL);
         """
         )
         from anchors import Anchors
 
+        self.ram = ResidentImages(self.root, native.images, self.db)
         self.anchors = Anchors(self)
         self.bounded_save = None
         control = self.control()
@@ -71,7 +75,11 @@ class Store:
         elif control["compat"] != native.compat:
             self.db.close()
             raise Error(
-                "incompatible", "store belongs to a different model, engine configuration or codec"
+                "incompatible",
+                "store belongs to a different model, context/batch geometry or codec",
+                stored_compat=control["compat"],
+                runtime_compat=native.compat,
+                requested_geometry=getattr(native, "geometry", None),
             )
         elif control["epoch"] != native.epoch:
             self.state("invalid", "new backend; restore the recorded active head")
@@ -136,33 +144,77 @@ class Store:
             yield node
             start = node["parent"]
 
-    def valid(self, snapshot, verify=True):
+    def image_source(self, snapshot, verify=True):
         if snapshot["compat"] != self.native.compat:
             raise Error(
                 "incompatible",
-                "saved point belongs to a different model or codec",
+                "saved point belongs to a different model, context or codec",
                 snapshot=snapshot["id"],
             )
-        if snapshot["sha"] is None:
-            return "empty" if not snapshot["tokens"] else "missing"
-        if not re.fullmatch(r"[0-9a-f]{64}", snapshot["sha"]):
+        sha = snapshot["sha"]
+        if sha is None:
+            return ("empty" if not snapshot["tokens"] else "missing"), None
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
             raise Error("metadata", "invalid image identity")
-        blob = self.db.execute(
-            "SELECT resident FROM blobs WHERE sha=?", (snapshot["sha"],)
-        ).fetchone()
-        if not blob or not blob[0]:
-            return "evicted"
-        path = self.native.images / (snapshot["sha"] + ".slot")
-        if not path.is_file():
-            return "missing"
-        if path.stat().st_size != snapshot["bytes"]:
-            return "damaged"
-        if verify and (
-            digest(path) != snapshot["sha"]
-            or image_tokens(path, self.native.limit) != snapshot["tokens"]
-        ):
-            return "damaged"
-        return "available"
+        row = self.db.execute("SELECT resident FROM blobs WHERE sha=?", (sha,)).fetchone()
+        if not row or not row[0]:
+            return "evicted", None
+        paths = []
+        if self.ram.usable(sha, snapshot["bytes"]):
+            paths.append(("host_ram", self.ram.path(sha)))
+        paths.append(("disk", self.native.images / (sha + ".slot")))
+        status = "missing"
+        for tier, path in paths:
+            try:
+                if not path.is_file():
+                    continue
+                status = "damaged"
+                if path.stat().st_size != snapshot["bytes"]:
+                    continue
+                if verify and (
+                    digest(path) != sha
+                    or image_tokens(path, self.native.limit) != snapshot["tokens"]
+                ):
+                    continue
+            except (Error, OSError):
+                continue
+            return "available", tier
+        return status, None
+
+    def valid(self, snapshot, verify=True):
+        return self.image_source(snapshot, verify)[0]
+
+    def restore_image(self, point, tier):
+        if tier == "disk" and self.ram.registered(point["sha"]):
+            try:
+                self.ram.ensure(point, self.native.limit, getattr(self.native, "on_progress", None))
+                tier = "host_ram"
+            except (Error, OSError) as exc:
+                if getattr(exc, "code", None) == "cancelled":
+                    raise
+                # The durable image was already checked. Report the disk route in the receipt.
+                pass
+        if tier == "host_ram":
+            try:
+                native = self.native.restore(
+                    point["sha"], point["tokens"], point["bytes"], resident=True
+                )
+                return {"restore_tier": "host_ram", "native_restore_receipt": native}
+            except Uncertain:
+                raise
+            except Error:
+                # The server returned a definitive failure. Only use an independently
+                # verified disk copy of the exact point; an ambiguous native call stays fenced.
+                disk = self.native.images / (point["sha"] + ".slot")
+                if (
+                    not disk.is_file()
+                    or disk.stat().st_size != point["bytes"]
+                    or digest(disk) != point["sha"]
+                    or image_tokens(disk, self.native.limit) != point["tokens"]
+                ):
+                    raise
+        native = self.native.restore(point["sha"], point["tokens"], point["bytes"])
+        return {"restore_tier": "disk", "native_restore_receipt": native}
 
     def trim(self, budget, keep=(), coverage=None):
         if type(budget) is not int or budget < 1:
@@ -316,9 +368,9 @@ class Store:
             reverse=True,
         )
         for snapshot in candidates:
-            status = self.valid(snapshot)
+            status, tier = self.image_source(snapshot)
             if status in ("available", "empty"):
-                return snapshot, skipped
+                return {**dict(snapshot), "restore_tier": tier}, skipped
             skipped.append({"snapshot": snapshot["id"], "reason": status})
         return None, skipped
 

@@ -4,7 +4,7 @@ import json
 import time
 from planner import Config
 from checkpoints import Checkpoints
-from native import Error, Native, Uncertain, encode, pack, unpack
+from native import Error, Native, Uncertain, common_tokens, encode, pack
 from storage import name_ok, uid
 
 
@@ -65,6 +65,7 @@ class Manager:
                 )
         self.cp = Checkpoints(store, self.config)
         self.enabled = checkpoint_mode != "off"
+        self.ram_startup_pending = True
         store.bounded_save = self.cp.mandatory if self.enabled else None
 
     def place(self, branch):
@@ -74,20 +75,25 @@ class Manager:
             self.changed = True
             return self.cp.place(branch)
         target_tokens = branch["tokens"]
+        begin = time.monotonic_ns()
+        restored = {"restore_tier": "empty"}
         chosen, skipped = store.choose(branch["head"] or branch["base"], target_tokens)
         self.changed = True
         if chosen and chosen["sha"]:
-            self.native.restore(chosen["sha"], chosen["tokens"], chosen["bytes"])
+            restored = self.store.restore_image(chosen, chosen["restore_tier"])
             at = len(chosen["tokens"]) // 4
         else:
             self.native.erase()
             at = 0
+        route_ms = (time.monotonic_ns() - begin) / 1e6
         count = 0
         if len(target_tokens) // 4 > at:
             count = self.native.replay(target_tokens, at > 0)
         detail = {
             "from_snapshot": chosen["id"] if chosen else None,
             "from_position": at,
+            **restored,
+            "route_ms": route_ms,
             "processed": len(target_tokens) // 4,
             "replayed": count,
             "skipped": skipped,
@@ -100,10 +106,11 @@ class Manager:
     def prepare_turn(self, branch, ids):
         if ids.startswith(branch["tokens"]):
             return {"previous_boundary_matches": True, "restored_prefix": None, "skipped": []}
+        restored = {"restore_tier": "empty"}
         chosen, skipped = self.store.choose(branch["base"], ids)
         self.changed = True
         if chosen and chosen["sha"]:
-            self.native.restore(chosen["sha"], chosen["tokens"], chosen["bytes"])
+            restored = self.store.restore_image(chosen, chosen["restore_tier"])
             self.store.db.execute(
                 "UPDATE blobs SET used=? WHERE sha=?", (time.time(), chosen["sha"])
             )
@@ -112,6 +119,7 @@ class Manager:
         detail = {
             "previous_boundary_matches": False,
             "restored_prefix": chosen["id"] if chosen else None,
+            **restored,
             "skipped": skipped,
         }
         return detail
@@ -139,10 +147,8 @@ class Manager:
                 "normalized input plus requested output exceeds the slot or has invalid token IDs",
             )
         data = pack(ids)
-        old = unpack(branch["tokens"])
-        common = next(
-            (i for i, (x, y) in enumerate(zip(old, ids)) if x != y), min(len(old), len(ids))
-        )
+        old_length = len(branch["tokens"]) // 4
+        common = common_tokens(branch["tokens"], data)
         self.changed = True
         if self.enabled:
             result, positioning = self.cp.generate(branch, ids, maximum, common, emit)
@@ -163,9 +169,9 @@ class Manager:
             "normalized_input_count": len(ids),
             "previous_pending_matches_next_input": bool(
                 branch["pending"]
-                and len(old) < len(ids)
-                and common == len(old)
-                and pack([ids[len(old)]]) == branch["pending"]
+                and old_length < len(ids)
+                and common == old_length
+                and pack([ids[old_length]]) == branch["pending"]
             ),
         }
         with self.store.tx():
@@ -226,7 +232,13 @@ class Manager:
                 self.finish(placement=detail)
             return {"outgoing_snapshot": outgoing["id"], **detail}
         if op == "recover":
+            issues = []
+            if self.ram_startup_pending:
+                issues = store.ram.warm_registered(store)
+                self.ram_startup_pending = False
             detail = self.place(branch)
+            if issues:
+                detail["ram_rehydration_issues"] = issues
             with store.tx():
                 store.db.execute(
                     "UPDATE branches SET head=?,used=?,replay=? WHERE id=?",
@@ -240,11 +252,12 @@ class Manager:
                 self.finish(placement=detail)
             store.clean_files()
             return detail
-        if op == "mark":
+        if op in ("mark", "ram-keep"):
             label = name_ok(request["name"])
             old = store.db.execute("SELECT sid FROM marks WHERE name=?", (label,)).fetchone()
+            retain = op == "ram-keep" or request.get("resident", False)
             if old:
-                if old["sid"] != branch["head"]:
+                if op == "mark" and old["sid"] != branch["head"]:
                     raise Error("mark_exists", "a different point already owns this mark")
                 point = store.snap(old["sid"])
                 if store.valid(point) not in ("available", "empty"):
@@ -252,17 +265,46 @@ class Manager:
                         "missing_image",
                         "named image unavailable; use a new mark to save this state",
                     )
+            elif op == "ram-keep":
+                raise Error("mark_missing", "a named full checkpoint is required")
             else:
                 point = store.save_active()
-            with store.tx():
-                store.db.execute(
-                    "INSERT OR IGNORE INTO marks VALUES(?,?,?)",
-                    (label, point["id"], bool(request.get("pin"))),
+            try:
+                ram = (
+                    store.ram.ensure(
+                        point, self.native.limit, getattr(self.native, "on_progress", None)
+                    )
+                    if retain
+                    else None
                 )
-                if request.get("pin"):
-                    store.db.execute("UPDATE marks SET pin=1 WHERE name=?", (label,))
+                with store.tx():
+                    store.db.execute(
+                        "INSERT OR IGNORE INTO marks VALUES(?,?,?)",
+                        (label, point["id"], bool(retain or request.get("pin"))),
+                    )
+                    if retain or request.get("pin"):
+                        store.db.execute("UPDATE marks SET pin=1 WHERE name=?", (label,))
+                    if retain:
+                        store.db.execute(
+                            "INSERT OR REPLACE INTO ram_marks VALUES(?,?,?)",
+                            (label, point["id"], point["sha"]),
+                        )
+                    self.finish()
+            finally:
+                if retain:
+                    store.ram.cleanup()
+            result = {"mark": label, "snapshot": store.point_info(point)}
+            if retain:
+                result["ram"] = ram
+            return result
+        if op == "ram-release":
+            label = name_ok(request["name"])
+            with store.tx():
+                if not store.db.execute("DELETE FROM ram_marks WHERE name=?", (label,)).rowcount:
+                    raise Error("not_retained", "this mark has no RAM reservation")
                 self.finish()
-            return {"mark": label, "snapshot": store.point_info(point)}
+            store.ram.cleanup()
+            return {"released_ram_mark": label, "durable_mark_retained": True}
         if op == "fork":
             label = name_ok(request["name"])
             if store.db.execute(
@@ -320,6 +362,14 @@ class Manager:
                 or store.valid(store.snap(snapshot_id)) not in ("available", "empty")
             ):
                 raise Error("missing_image", "materialize the branch head before pinning")
+            if (
+                kind == "mark"
+                and op == "unpin"
+                and store.db.execute("SELECT 1 FROM ram_marks WHERE name=?", (key,)).fetchone()
+            ):
+                raise Error(
+                    "ram_retained", "release this mark's RAM reservation before unpinning it"
+                )
             if op == "release" and item["pin"]:
                 raise Error("pinned", "unpin this reference before release")
             with store.tx():
@@ -347,11 +397,14 @@ class Manager:
     def handle(self, request, emit=lambda _: None):
         op = request["op"]
         store = self.store
+        if op == "ram-status":
+            return store.ram.status(request.get("verify", False))
         if op == "ticket":
             return {"ticket": store.stamp()}
         if op in ("list", "status"):
             return {
                 **store.listing(),
+                "slot_geometry": getattr(self.native, "geometry", {"context": self.native.limit}),
                 "checkpoint_policy": {
                     "mode": self.config.mode,
                     "interval_tokens": self.config.interval,
@@ -367,9 +420,28 @@ class Manager:
                 request.get("coverage", self.config.coverage),
                 request.get("recent", self.config.recent),
             )
+            start, common = request.get("replay_from"), request.get("common_prefix")
+            if (start is None) != (common is None):
+                raise Error(
+                    "common_prefix",
+                    "supply both replay-from and common-prefix for an edit forecast",
+                )
+            prefix = None
+            if start is not None:
+                if (
+                    not all(type(v) is int for v in (start, common))
+                    or not 0 <= start <= common <= len(branch["tokens"]) // 4
+                ):
+                    raise Error(
+                        "common_prefix", "edit forecast must use a prefix of the recorded branch"
+                    )
+                prefix = branch["tokens"][: common * 4]
             return self.cp.preview(
                 branch,
-                request.get("history"),
+                request.get("history", common),
+                start=start,
+                common=common,
+                prefix=prefix,
                 config=cfg,
                 return_position=request.get("return_position"),
                 empty_suffix=request.get("empty_suffix", False),

@@ -7,8 +7,11 @@ import json
 import os
 from pathlib import Path
 import signal
+import select
+import threading
 import socket
 import socketserver
+import struct
 import sys
 import time
 from manager import Manager
@@ -17,6 +20,7 @@ DEFAULT_INTERVAL = 1024
 MODES = ("off", "fixed", "auto")
 from native import Error, Native, Uncertain, encode
 from storage import Store
+from resident import offline_status, workspace_status
 
 MAX_FRAME = 16 * 1024**2
 
@@ -24,15 +28,19 @@ MAX_FRAME = 16 * 1024**2
 class Handler(socketserver.StreamRequestHandler):
     def handle(self):
         disconnected = False
+        lock = threading.Lock()
+        last_progress = 0.0
 
         def send(v):
             nonlocal disconnected
-            if not disconnected:
-                try:
-                    self.wfile.write((encode(v) + "\n").encode())
-                    self.wfile.flush()
-                except OSError:
-                    disconnected = True  # finish the native operation before serving another client
+            # Native SSE and synchronous checkpoint publication may report from different threads.
+            with lock:
+                if not disconnected:
+                    try:
+                        self.wfile.write((encode(v) + "\n").encode())
+                        self.wfile.flush()
+                    except OSError:
+                        disconnected = True
 
         try:
             self.connection.settimeout(30)
@@ -44,8 +52,10 @@ class Handler(socketserver.StreamRequestHandler):
                 raise Error("request", "operation must be a JSON object")
 
             def cancelled():
-                if disconnected:
+                if disconnected or getattr(self.server, "stopping", False):
                     return True
+                if not select.select([self.connection], [], [], 0)[0]:
+                    return False
                 try:
                     return self.connection.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b""
                 except (BlockingIOError, TimeoutError):
@@ -53,20 +63,39 @@ class Handler(socketserver.StreamRequestHandler):
                 except OSError:
                     return True
 
-            def emit(t):
-                send({"delta": t})
-                if disconnected:
+            def ensure_connected(native_work=True):
+                if cancelled():
+                    if not native_work:
+                        raise Error("cancelled", "client left during a local RAM copy")
                     raise Uncertain(
-                        "cancelled", "client left during generation; committed head retained"
+                        "cancelled",
+                        "client or launcher stopped during native work; committed head retained",
                     )
 
-            # select first: the handler's normal request timeout must not block a liveness check.
-            import select
+            def emit(t):
+                send({"delta": t})
+                ensure_connected()
 
-            emit.cancelled = lambda: disconnected or (
-                bool(select.select([self.connection], [], [], 0)[0]) and cancelled()
-            )
-            answer = self.server.manager.handle(req, emit)
+            def report(event):
+                nonlocal last_progress
+                native_work = event["phase"] != "ram_copy"
+                ensure_connected(native_work)
+                now = time.monotonic()
+                if req.get("progress_stream") and (
+                    event["kind"] == "native_heartbeat" or now - last_progress >= 1
+                ):
+                    last_progress = now
+                    send({"progress": event})
+                    ensure_connected(native_work)
+
+            emit.cancelled = cancelled
+            native = self.server.manager.native
+            previous = getattr(native, "on_progress", None)
+            native.on_progress = report
+            try:
+                answer = self.server.manager.handle(req, emit)
+            finally:
+                native.on_progress = previous
             send({"ok": True, "result": answer})
         except Error as e:
             send({"ok": False, "code": e.code, "error": str(e), "details": e.details})
@@ -104,6 +133,8 @@ def serve(
     coverage_policy="all_history",
     recent_window_tokens=4096,
     checkpoint_budget_mib=None,
+    endpoint_dir=None,
+    defer_recovery=False,
 ):
     os.umask(0o077)
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -118,9 +149,19 @@ def serve(
         raise Error(
             "isolation", "use an exclusive private backend and this store's image directory"
         )
-    sock = root / "manager.sock"
+    endpoint_dir = root if endpoint_dir is None else Path(endpoint_dir).resolve()
+    endpoint_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if endpoint_dir.stat().st_mode & 0o077:
+        raise Error("permissions", "the endpoint directory must be private (mode 0700)")
+    sock = endpoint_dir / "manager.sock"
     with contextlib.ExitStack() as stack:
-        for path in (backend.with_suffix(".writer.lock"), root / "manager.lock"):
+        for path in dict.fromkeys(
+            (
+                backend.with_suffix(".writer.lock"),
+                root / "manager.lock",
+                endpoint_dir / "manager.lock",
+            )
+        ):
             lock = stack.enter_context(path.open("a+b"))
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -154,7 +195,12 @@ def serve(
                     s.trim(requested, coverage=(manager.cp, s.branch()))
                     s.db.execute("UPDATE control SET budget=?,rev=rev+1", (requested,))
                 s.clean_files()
-        if s.control()["mode"] != "uncertain":
+        if defer_recovery and s.control()["mode"] != "uncertain":
+            s.state(
+                "invalid",
+                "launcher will recover the recorded head through the progress-capable RPC",
+            )
+        elif s.control()["mode"] != "uncertain":
             # Even a clean manager restart re-establishes its own durable head.
             try:
                 manager.handle({"op": "recover", "ticket": s.stamp()})
@@ -171,29 +217,37 @@ def serve(
         stack.callback(sock.unlink, missing_ok=True)
         server.manager = manager
         sock.chmod(0o600)
-        stop = False
+        server.stopping = False
 
         def finish(*_):
-            nonlocal stop
-            stop = True
+            server.stopping = True
 
         for sig in (signal.SIGTERM, signal.SIGINT):
             signal.signal(sig, finish)
         server.timeout = 0.25
-        while not stop:
+        while not server.stopping:
             server.handle_request()
 
 
-def rpc(root, req, emit=lambda _: None):
+def rpc(root, req, emit=lambda _: None, *, progress=None, idle_timeout=900, expected_pid=None):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
-        sock.settimeout(900)
+        sock.settimeout(idle_timeout)
         sock.connect(str(root / "manager.sock"))
-        sock.sendall((encode(req) + "\n").encode())
+        if expected_pid is not None:
+            pid, _, _ = struct.unpack(
+                "3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            )
+            if pid != expected_pid:
+                raise Error("endpoint_in_use", "endpoint belongs to a different manager")
+        sock.sendall((encode({**req, "progress_stream": True}) + "\n").encode())
         with sock.makefile("rb") as reader:
             for line in reader:
                 data = json.loads(line)
                 if "delta" in data:
                     emit(data["delta"])
+                elif "progress" in data:
+                    if progress:
+                        progress(data["progress"])
                 elif data.get("ok"):
                     return data["result"]
                 else:
@@ -241,22 +295,59 @@ def checkpoint_text(v):
     return "\n".join(lines)
 
 
+def show_ram(result, as_json):
+    if as_json:
+        print(encode(result))
+        return
+    print(f"ホストRAMに保持中 {result['resident_file_bytes']/2**20:.2f} MiB")
+    for catalog in result.get("catalogs", [result]):
+        for mark in catalog["marks"]:
+            where = Path(catalog["catalog"]).name
+            state = "RAMにあり" if mark["ram_present"] else "再読込み待ち"
+            pages = (
+                f"  常駐 {mark['resident_pages']:,}/{mark['total_pages']:,} ページ"
+                f"  SHA-256 {'一致' if mark['sha256_verified'] else '不一致'}"
+                if "resident_pages" in mark
+                else ""
+            )
+            print(
+                f"{where}  {mark['name']}  {mark['position']:,} tokens  "
+                f"{mark['bytes']/2**20:.2f} MiB  {state}{pages}"
+            )
+
+
 def cli():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--store", type=Path, required=True)
+    p.add_argument("--progress", action="store_true", help="show native progress on stderr")
     p.add_argument("--json", action="store_true", help="emit one machine-readable result")
     p.add_argument("--at", help="expected session/branch/generation/revision ticket as JSON")
     cmd = p.add_subparsers(dest="op", required=True)
     daemon = cmd.add_parser("serve")
     daemon.add_argument("--binding", type=Path, required=True)
+    daemon.add_argument("--endpoint-dir", type=Path)
+    daemon.add_argument("--defer-recovery", action="store_true")
     daemon.add_argument("--budget-mib", type=int, default=1024)
     add_checkpoint_arguments(daemon)
     for key in ("list", "status", "recover"):
         cmd.add_parser(key)
+    ram = cmd.add_parser("ram")
+    ram_ops = ram.add_subparsers(dest="ram_action", required=True)
+    for name in ("keep", "release"):
+        ram_ops.add_parser(name).add_argument("name")
+    ram_status = ram_ops.add_parser("status")
+    ram_status.add_argument("--verify", action="store_true")
+    ram_status.add_argument(
+        "--offline-catalog", type=Path, help="read this catalog without opening the model"
+    )
     cp = cmd.add_parser("checkpoint")
     cp.add_argument("view", choices=("preview", "status"))
     cp.add_argument("--branch", dest="name")
     cp.add_argument("--return-position", type=int)
+    cp.add_argument(
+        "--replay-from", type=int, help="assumed restored position for an edit forecast"
+    )
+    cp.add_argument("--common-prefix", type=int, help="end of known unchanged IDs on this branch")
     cp.add_argument("--empty-suffix", action="store_true")
     cp.add_argument("--history-tokens", dest="history", type=int)
     cp.add_argument("--mode", choices=MODES)
@@ -276,6 +367,10 @@ def cli():
         c.add_argument("name")
         if key in ("mark", "fork"):
             c.add_argument("--pin", action="store_true")
+        if key == "mark":
+            c.add_argument(
+                "--resident", action="store_true", help="retain and pin the full state in host RAM"
+            )
         if key == "fork":
             c.add_argument("--from", dest="source", help="parent mark or immutable snapshot ID")
     c = cmd.add_parser("inspect")
@@ -289,6 +384,11 @@ def cli():
     c.add_argument("bytes", type=int)
     a = p.parse_args()
     root = a.store.resolve()
+    if a.op == "ram" and a.ram_action == "status" and a.offline_catalog:
+        show_ram(offline_status(a.offline_catalog, a.verify), a.json)
+        return
+    if a.op == "ram":
+        a.op = "ram-" + a.ram_action
     if a.op == "serve":
         serve(
             root,
@@ -300,19 +400,22 @@ def cli():
             coverage_policy=a.coverage_policy,
             recent_window_tokens=a.recent_window_tokens,
             checkpoint_budget_mib=a.checkpoint_budget_mib,
+            endpoint_dir=a.endpoint_dir,
+            defer_recovery=a.defer_recovery,
         )
         return
     req = {
         k: v
         for k, v in vars(a).items()
-        if k not in ("store", "json", "at", "source") and v is not None
+        if k not in ("store", "json", "at", "source", "progress", "ram_action", "offline_catalog")
+        and v is not None
     }
     if getattr(a, "source", None):
         req["from"] = a.source
     if getattr(a, "messages", None):
         req["messages"] = json.loads(a.messages.read_bytes())
     start = time.monotonic_ns()
-    if a.op not in ("status", "list", "inspect", "checkpoint"):
+    if a.op not in ("status", "list", "inspect", "checkpoint", "ram-status"):
         req["ticket"] = json.loads(a.at) if a.at else rpc(root, {"op": "ticket"})["ticket"]
     first = None
 
@@ -323,7 +426,24 @@ def cli():
         if not a.json:
             print(s, end="", flush=True)
 
-    out = rpc(root, req, emit)
+    try:
+        out = rpc(
+            root,
+            req,
+            emit,
+            progress=(
+                (lambda event: print(encode(event), file=sys.stderr, flush=True))
+                if a.progress
+                else None
+            ),
+        )
+    except (FileNotFoundError, ConnectionRefusedError):
+        if a.op != "ram-status":
+            raise
+        out = workspace_status(root, a.verify)
+    if a.op == "ram-status":
+        show_ram(out, a.json)
+        return
     if first is not None:
         out["client_first_ns"] = first
         out["client_first_ms"] = (first - start) / 1e6
