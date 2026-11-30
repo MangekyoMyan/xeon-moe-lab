@@ -77,7 +77,11 @@ class Manager:
         target_tokens = branch["tokens"]
         begin = time.monotonic_ns()
         restored = {"restore_tier": "empty"}
-        chosen, skipped = store.choose(branch["head"] or branch["base"], target_tokens)
+        phases = {"sha_ms": 0.0, "token_ids_ms": 0.0}
+        chosen, skipped = store.choose(
+            branch["head"] or branch["base"], target_tokens, times=phases
+        )
+        selected = time.monotonic_ns()
         self.changed = True
         if chosen and chosen["sha"]:
             restored = self.store.restore_image(chosen, chosen["restore_tier"])
@@ -85,7 +89,15 @@ class Manager:
         else:
             self.native.erase()
             at = 0
-        route_ms = (time.monotonic_ns() - begin) / 1e6
+        ready = time.monotonic_ns()
+        route_ms = (ready - begin) / 1e6
+        phases["selection_and_checks_other_ms"] = (
+            (selected - begin) / 1e6
+            - phases["sha_ms"]
+            - phases["token_ids_ms"]
+            - phases["catalog_candidates_ms"]
+        )
+        phases["restore_call_ms"] = (ready - selected) / 1e6
         count = 0
         if len(target_tokens) // 4 > at:
             count = self.native.replay(target_tokens, at > 0)
@@ -94,6 +106,7 @@ class Manager:
             "from_position": at,
             **restored,
             "route_ms": route_ms,
+            "route_phases_ms": phases,
             "processed": len(target_tokens) // 4,
             "replayed": count,
             "skipped": skipped,
@@ -253,6 +266,7 @@ class Manager:
             store.clean_files()
             return detail
         if op in ("mark", "ram-keep"):
+            mark_start = time.monotonic_ns()
             label = name_ok(request["name"])
             old = store.db.execute("SELECT sid FROM marks WHERE name=?", (label,)).fetchone()
             retain = op == "ram-keep" or request.get("resident", False)
@@ -270,6 +284,7 @@ class Manager:
             else:
                 point = store.save_active()
             try:
+                disk_ready = time.monotonic_ns()
                 ram = (
                     store.ram.ensure(
                         point, self.native.limit, getattr(self.native, "on_progress", None)
@@ -277,6 +292,7 @@ class Manager:
                     if retain
                     else None
                 )
+                ram_ready = time.monotonic_ns()
                 with store.tx():
                     store.db.execute(
                         "INSERT OR IGNORE INTO marks VALUES(?,?,?)",
@@ -294,17 +310,21 @@ class Manager:
                 if retain:
                     store.ram.cleanup()
             result = {"mark": label, "snapshot": store.point_info(point)}
+            result["mark_phases_ms"] = {
+                "disk_save_or_lookup": (disk_ready - mark_start) / 1e6,
+                "ram_retain": (ram_ready - disk_ready) / 1e6,
+                "publish_cleanup_and_info": (time.monotonic_ns() - ram_ready) / 1e6,
+            }
             if retain:
                 result["ram"] = ram
             return result
         if op == "ram-release":
             label = name_ok(request["name"])
             with store.tx():
-                if not store.db.execute("DELETE FROM ram_marks WHERE name=?", (label,)).rowcount:
-                    raise Error("not_retained", "this mark has no RAM reservation")
+                result = store.ram.release_reference(store, label)
                 self.finish()
             store.ram.cleanup()
-            return {"released_ram_mark": label, "durable_mark_retained": True}
+            return result
         if op == "fork":
             label = name_ok(request["name"])
             if store.db.execute(

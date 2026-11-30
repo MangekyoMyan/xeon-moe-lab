@@ -30,9 +30,13 @@ cd /home/codex/projects/llm-lab/checkpoint-long-context-20261130
 
 この実機ではスワップ無効の `/dev/shm` を使います。CLIの終了、推論プロセスの再起動、通常APIへの復帰の間も保持が続きます。電源断やOS再起動後は、同じ構成の専用CLIの起動時にディスクの控えからRAMへ再配置します。RAMの空きが足りないときは64 GiBのホスト予約を守り、既存の保持点を残します。明示的にRAMを空ける際は `./branch ram release 台帳` を実行してください。ディスク上の名前付き保存とpinは引き続き利用できます。
 
+最後のRAM参照を解除するときは、名前とpin、スロットの互換性、ディスクの独立した通常ファイルのサイズ・SHA-256・全処理済みIDを照合し、ファイルとディレクトリを同期します。どれかに失敗した場合は `ram_release_blocked` と理由を返し、RAMファイル、参照、pinを保持します。同じSHAに別のRAM参照が残る場合は指定した参照だけを外し、`named_mark_retained` は真、ディスクの検証結果は未検査になります。`ram status --verify` ではRAMとディスクそれぞれのSHA・トークンID検証を取得できます。この検査は両方の完全画像を読みます。媒体比較時は検査によるページキャッシュの温まりも考慮してください。
+
+保持時・復元元の選択時に同じswap-free条件を確認します。条件を確認できない場合もtmpfs上の元ファイルは保持し、利用できるディスク控えを検証して読み込みます。状態表示の `ram_present` はファイルとaliasの存在、`ram_restore_eligible` はRAM保証付きの復元元としての適格性を表します。
+
 ## 大きなスロットを使う
 
-同じディレクトリで、次のコマンドを実行します。最初の端末で Ctrl+C を押すと、その前に稼働していた通常APIが復帰します。長い復帰や入力中の進捗は、回答本文と別に扱います。ネイティブのSSE heartbeatと処理済み件数をCLIまで転送し、既知IDの再入力もストリーミングで行います。CLIの900秒とネイティブHTTPの600秒は無通信の待ち時間で、要求全体の時間制限ではありません。`--progress` を付けると進捗を標準エラーに表示します。
+同じディレクトリで、次のコマンドを実行します。実際の起動時に自動で行った最初の復元とその時計は、各実行ディレクトリの `manager.startup.json` に残ります。ready後の `recover` は反復の計時です。最初の端末で Ctrl+C を押すと、その前に稼働していた通常APIが復帰します。長い復帰や入力中の進捗は、回答本文と別に扱います。ネイティブのSSE heartbeatと処理済み件数をCLIまで転送し、既知IDの再入力もストリーミングで行います。CLIの900秒とネイティブHTTPの600秒は無通信の待ち時間で、要求全体の時間制限ではありません。`--progress` を付けると進捗を標準エラーに表示します。
 
 ```bash
 sudo ./branch open --context-tokens 1048576 --ubatch-tokens 128 --text-only
@@ -40,7 +44,7 @@ sudo ./branch open --context-tokens 1048576 --ubatch-tokens 128 --text-only
 
 `--context-tokens` は入力と出力の合計枠です。このエンジンで正確に確保できる枠は256の倍数です。1,048,576の枠に1,000,000の入力を置く計算では、生成に使える上限は48,576です。previewのJSONにスロット設定と想定履歴後の残り位置を表示します。`--text-only` は専用プロセスから画像プロジェクターを外します。既定は131,072トークン、batch/ubatch 1,024で、従来の既定ストアをそのまま開けます。大きさやバッチが異なる実験では専用のカタログと画像を使います。再開時は保存時と同じオプションを指定してください。
 
-専用モデル停止中の `ram status` は作業ディレクトリ内のカタログを読みます。特定の構成だけを確認するには `./branch ram status --offline-catalog "$PWD/store-c1048576-u128-text" --verify` を使用します。長く伸ばすときは、画像1個の正確なバイト数、保持済みpinの合計、ディスクの上限とRAMの余裕を確認してください。ディスクの画像上限は `./branch budget バイト数` で変更できます。[実機での確保・復元結果](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-kv/RESULTS_JA.md)
+専用モデル停止中の `ram status` は作業ディレクトリ内のカタログを読みます。特定の構成だけを確認するには `./branch ram status --offline-catalog "$PWD/store-c1048576-u128-text" --verify` を使用します。長く伸ばすときは、画像1個の正確なバイト数、保持済みpinの合計、ディスクの上限とRAMの余裕を確認してください。ディスクの画像上限は `./branch budget バイト数` で変更できます。[32Kまでの確保・復元結果](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-kv/RESULTS_JA.md)・[同じ32K画像の媒体比較と65Kへの伸長](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-restore/RESULTS_JA.md)
 
 ## 独立CLIを起動する
 

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import stat
 import struct
 import sys
 import time
@@ -70,19 +71,93 @@ def observe_prefill(native, timings):
         observer(timings)
 
 
-def image_tokens(path, limit):
+def read_image_tokens(stream, limit):
     # GGSQ v4, server_tokens v1, text only. The remaining numerical state is opaque.
-    with path.open("rb") as f:
-        header = f.read(24)
-        if len(header) != 24:
-            raise Error("invalid_image", "short native header")
-        magic, version, words, marker, codec, n = struct.unpack("<IIIiII", header)
-        if (magic, version, marker, codec) != (0x67677371, 4, -1, 1) or n > limit or words != n + 4:
-            raise Error("invalid_image", "unexpected native slot/token format")
-        ids = f.read(4 * n)
-        if len(ids) != 4 * n or f.read(4) != b"\0" * 4 or not f.read(1):
-            raise Error("invalid_image", "incomplete or non-text native slot")
+    header = stream.read(24)
+    if len(header) != 24:
+        raise Error("invalid_image", "short native header")
+    magic, version, words, marker, codec, n = struct.unpack("<IIIiII", header)
+    if (magic, version, marker, codec) != (0x67677371, 4, -1, 1) or n > limit or words != n + 4:
+        raise Error("invalid_image", "unexpected native slot/token format")
+    ids = stream.read(4 * n)
+    if len(ids) != 4 * n or stream.read(4) != b"\0" * 4 or not stream.read(1):
+        raise Error("invalid_image", "incomplete or non-text native slot")
     return ids
+
+
+def image_tokens(path, limit):
+    with path.open("rb") as stream:
+        return read_image_tokens(stream, limit)
+
+
+def check_image_file(path, sha, size, *, tokens=None, limit=None, durable=False, times=None):
+    """Inspect the canonical regular file. SHA and IDs come from the same open descriptor."""
+    result = {
+        "status": "missing",
+        "size_matches": False,
+        "sha256_verified": None,
+        "token_ids_verified": None,
+    }
+    try:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            result["status"] = "not_regular"
+            return result
+        result["size_matches"] = info.st_size == size
+        if not result["size_matches"]:
+            result["status"] = "size_mismatch"
+            return result
+        if tokens is None:
+            if durable:
+                raise ValueError("durable release requires the recorded token IDs")
+            result["status"] = "present"
+            return result
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            opened = os.fstat(fd)
+            if (
+                not stat.S_ISREG(opened.st_mode)
+                or opened.st_size != size
+                or not os.path.samestat(info, opened)
+            ):
+                result["status"] = "changed"
+                return result
+            start = time.monotonic_ns()
+            result["sha256_verified"] = hashlib.file_digest(stream, "sha256").hexdigest() == sha
+            hashed = time.monotonic_ns()
+            stream.seek(0)
+            try:
+                result["token_ids_verified"] = read_image_tokens(stream, limit) == tokens
+            except Error:
+                result["token_ids_verified"] = False
+            if times is not None:
+                times["sha_ms"] += (hashed - start) / 1e6
+                times["token_ids_ms"] += (time.monotonic_ns() - hashed) / 1e6
+            if not result["sha256_verified"]:
+                result["status"] = "sha_mismatch"
+            elif not result["token_ids_verified"]:
+                result["status"] = "token_mismatch"
+            else:
+                result["status"] = "verified"
+                if durable:
+                    try:
+                        os.fsync(fd)
+                        sync_dir(path.parent)
+                    except OSError:
+                        result["status"] = "sync_failed"
+                        return result
+            final = path.lstat()
+            if not os.path.samestat(opened, final) or (
+                opened.st_size,
+                opened.st_mtime_ns,
+                opened.st_ctime_ns,
+            ) != (final.st_size, final.st_mtime_ns, final.st_ctime_ns):
+                result["status"] = "changed"
+    except FileNotFoundError:
+        result["status"] = "missing"
+    except OSError:
+        result["status"] = "unreadable"
+    return result
 
 
 def sync_dir(path):
@@ -119,7 +194,11 @@ def completion_events(resp, phase, progress):
                     {
                         "phase": phase,
                         "kind": "prompt_progress",
-                        **{k: counts[k] for k in ("processed", "cache", "total") if k in counts},
+                        **{
+                            k: counts[k]
+                            for k in ("processed", "cache", "total", "time_ms")
+                            if k in counts
+                        },
                     }
                 )
             if not v.get("stop") and not v.get("content"):

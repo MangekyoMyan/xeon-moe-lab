@@ -78,6 +78,7 @@ def protected_worker(run):
 
 @contextlib.contextmanager
 def engine(workspace, store, run, observed=False, stock=False, *, geometry=SlotGeometry()):
+    open_start = time.monotonic_ns()
     private(store)
     private(store / "images")
     private(run)
@@ -211,6 +212,8 @@ def engine(workspace, store, run, observed=False, stock=False, *, geometry=SlotG
                 run / "READY.json",
                 {
                     "pid": pid,
+                    "open_start_ns": open_start,
+                    "native_ready_ns": time.monotonic_ns(),
                     "start_ticks": ticks,
                     "identity": identity,
                     "mapped": backing,
@@ -259,6 +262,7 @@ def manager(
     path = HERE / "branchctl.py" if test_module is None else test_module
     endpoint = store if endpoint is None else endpoint
     private(endpoint)
+    launched = time.monotonic_ns()
     with log_path.open("x") as log:
         proc = subprocess.Popen(
             [
@@ -308,22 +312,37 @@ def manager(
                     time.sleep(0.1)
             else:
                 raise RuntimeError(f"manager failed to start; see {log_path}")
+            endpoint_ready = time.monotonic_ns()
+            startup = {
+                "manager_start_ns": launched,
+                "endpoint_ready_ns": endpoint_ready,
+                "initial_mode": status["mode"],
+            }
             if test_module is None and status["mode"] == "invalid":
                 try:
+                    started = time.monotonic_ns()
                     recovery = rpc(
                         endpoint,
                         {"op": "recover", "ticket": status["ticket"]},
                         progress=startup_progress,
                         expected_pid=proc.pid,
                     )
+                    startup.update(
+                        first_recovery=recovery,
+                        first_recovery_start_ns=started,
+                        first_recovery_end_ns=time.monotonic_ns(),
+                    )
                     for issue in recovery.get("ram_rehydration_issues", []):
                         print("RAM rehydration", issue, file=sys.stderr, flush=True)
                 except Error as exc:
+                    startup["recovery_error"] = exc.code
                     mode = rpc(endpoint, {"op": "status"}, expected_pid=proc.pid)["mode"]
                     if mode not in ("invalid", "uncertain") and not (
                         exc.code == "stale" and mode == "ready"
                     ):
                         raise
+            startup["manager_ready_ns"] = time.monotonic_ns()
+            record(log_path.with_suffix(".startup.json"), startup)
             yield proc
         finally:
             if proc.poll() is None:

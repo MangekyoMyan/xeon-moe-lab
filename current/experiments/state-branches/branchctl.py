@@ -84,7 +84,8 @@ class Handler(socketserver.StreamRequestHandler):
                 if req.get("progress_stream") and (
                     event["kind"] == "native_heartbeat" or now - last_progress >= 1
                 ):
-                    last_progress = now
+                    if event["kind"] != "native_heartbeat":
+                        last_progress = now
                     send({"progress": event})
                     ensure_connected(native_work)
 
@@ -304,16 +305,24 @@ def show_ram(result, as_json):
         for mark in catalog["marks"]:
             where = Path(catalog["catalog"]).name
             state = "RAMにあり" if mark["ram_present"] else "再読込み待ち"
+            if mark["ram_present"] and not mark.get("ram_restore_eligible", True):
+                state = (
+                    "tmpfsにあり・RAM常駐保証なし"
+                    if not catalog.get("swap_free")
+                    else "RAM画像またはカタログの検証異常"
+                )
             pages = (
                 f"  常駐 {mark['resident_pages']:,}/{mark['total_pages']:,} ページ"
-                f"  SHA-256 {'一致' if mark['sha256_verified'] else '不一致'}"
+                f"  RAM SHA {'一致' if mark['sha256_verified'] else '不一致'}"
+                f"・ID {'一致' if mark.get('ram_token_ids_verified') else '不一致'}"
                 if "resident_pages" in mark
                 else ""
             )
-            print(
-                f"{where}  {mark['name']}  {mark['position']:,} tokens  "
-                f"{mark['bytes']/2**20:.2f} MiB  {state}{pages}"
-            )
+            if mark.get("disk_backup_verified") is not None:
+                pages += f"  ディスク控え {mark['disk_backup_status']}"
+            position = f"{mark['position']:,}" if mark["position"] is not None else "?"
+            size = f"{mark['bytes']/2**20:.2f}" if mark["bytes"] is not None else "?"
+            print(f"{where}  {mark['name']}  {position} tokens  {size} MiB  {state}{pages}")
 
 
 def cli():

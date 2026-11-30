@@ -11,7 +11,7 @@ import sqlite3
 import stat
 import uuid
 
-from native import Error, digest, image_tokens, sync_dir
+from native import Error, check_image_file, digest, image_tokens, sync_dir
 
 
 HOST_RESERVE = 64 * 1024**3
@@ -27,19 +27,22 @@ def memory_available():
 
 def swap_free_tmpfs(directory):
     # Check the mount containing the actual image, including possible nested mounts.
-    found = None
-    for line in Path("/proc/self/mountinfo").read_text().splitlines():
-        mount, fs = line.split(" - ", 1)
-        mountpoint = Path(mount.split()[4].replace("\\040", " ").replace("\\134", "\\"))
-        if directory.is_relative_to(mountpoint) and (
-            found is None or len(mountpoint.parts) > found[0]
-        ):
-            found = (len(mountpoint.parts), fs.split()[0], fs.split()[2].split(","))
-    return bool(
-        found
-        and found[1] == "tmpfs"
-        and ("noswap" in found[2] or not Path("/proc/swaps").read_text().splitlines()[1:])
-    )
+    try:
+        found = None
+        for line in Path("/proc/self/mountinfo").read_text().splitlines():
+            mount, fs = line.split(" - ", 1)
+            mountpoint = Path(mount.split()[4].replace("\\040", " ").replace("\\134", "\\"))
+            if directory.is_relative_to(mountpoint) and (
+                found is None or len(mountpoint.parts) > found[0]
+            ):
+                found = (len(mountpoint.parts), fs.split()[0], fs.split()[2].split(","))
+        return bool(
+            found
+            and found[1] == "tmpfs"
+            and ("noswap" in found[2] or not Path("/proc/swaps").read_text().splitlines()[1:])
+        )
+    except OSError:
+        return False
 
 
 def resident_pages(path):
@@ -110,15 +113,80 @@ class ResidentImages:
             self.db.execute("SELECT 1 FROM ram_marks WHERE sha=? LIMIT 1", (sha,)).fetchone()
         )
 
-    def usable(self, sha, size):
+    def linked(self, sha, size):
         try:
-            return (
-                self.registered(sha)
-                and self.present(sha, size)
-                and self.alias(sha).readlink() == self.path(sha)
-            )
+            return self.present(sha, size) and self.alias(sha).readlink() == self.path(sha)
         except (OSError, Error):
             return False
+
+    def usable(self, sha, size):
+        return self.registered(sha) and self.linked(sha, size) and swap_free_tmpfs(self.directory)
+
+    def release_reference(self, store, name):
+        """The caller holds the writer transaction until finish/commit. Cleanup happens afterwards."""
+        row = self.db.execute(
+            """SELECT r.sid,r.sha,m.sid AS marked_sid,m.pin FROM ram_marks r
+                            LEFT JOIN marks m USING(name) WHERE r.name=?""",
+            (name,),
+        ).fetchone()
+        if row is None:
+            raise Error("not_retained", "this mark has no RAM reservation")
+        point = store.snap(row["sid"])
+        blob = self.db.execute(
+            "SELECT bytes,resident FROM blobs WHERE sha=?", (row["sha"],)
+        ).fetchone()
+        if (
+            not isinstance(row["sha"], str)
+            or not re.fullmatch("[0-9a-f]{64}", row["sha"])
+            or type(point["bytes"]) is not int
+            or point["bytes"] <= 0
+            or not isinstance(point["tokens"], bytes)
+            or not isinstance(point["tokens"], bytes)
+            or len(point["tokens"]) % 4
+            or len(point["tokens"]) // 4 > store.native.limit
+            or point["compat"] != store.native.compat
+            or point["compat"] != store.control()["compat"]
+            or point["id"] != row["marked_sid"]
+            or not row["pin"]
+            or point["sha"] != row["sha"]
+            or not blob
+            or not blob["resident"]
+            or blob["bytes"] != point["bytes"]
+        ):
+            raise Error(
+                "ram_release_blocked",
+                "mark, snapshot, compatibility or blob metadata disagree",
+                reason="metadata_mismatch",
+                mark=name,
+            )
+        remaining = self.db.execute(
+            "SELECT count(*) FROM ram_marks WHERE sha=? AND name<>?", (row["sha"], name)
+        ).fetchone()[0]
+        if remaining == 0:
+            verified = check_image_file(
+                self.images / (row["sha"] + ".slot"),
+                row["sha"],
+                point["bytes"],
+                tokens=point["tokens"],
+                limit=store.native.limit,
+                durable=True,
+            )
+            if verified["status"] != "verified":
+                raise Error(
+                    "ram_release_blocked",
+                    "the final RAM reference requires a verified durable image",
+                    mark=name,
+                    sha=row["sha"],
+                    disk=verified,
+                )
+        self.db.execute("DELETE FROM ram_marks WHERE name=?", (name,))
+        return {
+            "released_ram_mark": name,
+            "named_mark_retained": True,
+            "durable_mark_retained": True if remaining == 0 else None,
+            "disk_backup_verified": True if not remaining else None,
+            "remaining_ram_references": remaining,
+        }
 
     def ensure(self, point, limit, progress=None):
         sha, size = point["sha"], point["bytes"]
@@ -233,7 +301,7 @@ class ResidentImages:
             "SELECT sha,MAX(sid) AS sid FROM ram_marks GROUP BY sha"
         ).fetchall():
             point = store.snap(row["sid"])
-            if self.usable(row["sha"], point["bytes"]) and swap_free_tmpfs(self.directory):
+            if self.usable(row["sha"], point["bytes"]):
                 continue  # actual restore validates the full hash; preview remains read-only
             try:
                 self.ensure(point, store.native.limit, getattr(store.native, "on_progress", None))
@@ -246,24 +314,96 @@ class ResidentImages:
     def status(self, verify=False):
         records = []
         present = {}
+        safe_medium = swap_free_tmpfs(self.directory)
+        verified = {}
+        compat = self.db.execute("SELECT compat FROM control WHERE single=1").fetchone()[0]
         for row in self.db.execute(
-            """SELECT r.name,r.sha,r.sid,s.bytes,length(s.tokens)/4 AS position
-                                      FROM ram_marks r JOIN snapshots s ON s.id=r.sid ORDER BY r.name"""
+            """SELECT r.name,r.sha,r.sid,s.sha AS snapshot_sha,s.compat,
+                              s.bytes,length(s.tokens)/4 AS position,m.sid AS marked_sid,m.pin,b.bytes AS blob_bytes,b.resident
+                              FROM ram_marks r LEFT JOIN snapshots s ON s.id=r.sid
+                              LEFT JOIN marks m ON m.name=r.name LEFT JOIN blobs b ON b.sha=r.sha ORDER BY r.name"""
         ):
-            item = dict(row)
-            sha = item["sha"]
-            size = item["bytes"]
-            ready = self.usable(sha, size)
-            try:
-                item["disk_backup_present"] = (self.images / (sha + ".slot")).stat().st_size == size
-            except OSError:
-                item["disk_backup_present"] = False
-            item.update(ram_present=ready, restore_alias=self.alias(sha).name if ready else None)
+            sha, size = row["sha"], row["bytes"]
+            item = {key: row[key] for key in ("name", "sha", "sid", "bytes", "position")}
+            if (
+                not isinstance(sha, str)
+                or not re.fullmatch("[0-9a-f]{64}", sha)
+                or type(size) is not int
+                or size <= 0
+                or row["position"] is None
+            ):
+                records.append(
+                    dict(
+                        item,
+                        metadata_compatible=False,
+                        ram_present=False,
+                        ram_restore_eligible=False,
+                        restore_alias=None,
+                        disk_backup_present=False,
+                        disk_backup_status="metadata_mismatch",
+                        disk_backup_verified=False if verify else None,
+                    )
+                )
+                continue
+            consistent = (
+                row["compat"] == compat
+                and sha == row["snapshot_sha"]
+                and row["marked_sid"] == row["sid"]
+                and bool(row["pin"])
+                and bool(row["resident"])
+                and row["blob_bytes"] == size
+            )
+            ready = self.linked(sha, size)
+            item.update(
+                metadata_compatible=consistent,
+                ram_present=ready,
+                ram_restore_eligible=bool(ready and safe_medium and consistent),
+                restore_alias=(
+                    self.alias(sha).name if ready and safe_medium and consistent else None
+                ),
+            )
+            key = (sha, row["sid"], consistent)
+            if key not in verified:
+                fields = {}
+                ids = (
+                    self.db.execute(
+                        "SELECT tokens FROM snapshots WHERE id=?", (row["sid"],)
+                    ).fetchone()
+                    if verify
+                    else None
+                )
+                tokens = ids[0] if ids else None
+                args = dict(tokens=tokens, limit=row["position"]) if tokens is not None else {}
+                disk = check_image_file(self.images / (sha + ".slot"), sha, size, **args)
+                fields.update(
+                    disk_backup_present=disk["size_matches"],
+                    disk_backup_status=disk["status"],
+                    disk_backup_verified=(
+                        (disk["status"] == "verified" and consistent) if verify else None
+                    ),
+                )
+                if verify:
+                    fields.update(
+                        disk_sha256_verified=disk["sha256_verified"],
+                        disk_token_ids_verified=disk["token_ids_verified"],
+                    )
+                if verify and ready:
+                    fields.update(
+                        resident_pages(self.path(sha))
+                    )  # sample residency before reading the RAM image
+                    ram = check_image_file(self.path(sha), sha, size, **args)
+                    fields.update(
+                        sha256_verified=ram["sha256_verified"],
+                        ram_sha256_verified=ram["sha256_verified"],
+                        ram_token_ids_verified=ram["token_ids_verified"],
+                        ram_image_verified=ram["status"] == "verified" and consistent,
+                    )
+                verified[key] = fields
+            item.update(verified[key])
+            if verify and not item.get("ram_image_verified"):
+                item.update(ram_restore_eligible=False, restore_alias=None)
             if ready:
                 present[sha] = size
-                if verify:
-                    p = self.path(sha)
-                    item.update(**resident_pages(p), sha256_verified=digest(p) == sha)
             records.append(item)
         return {
             "catalog": str(self.root),
@@ -271,7 +411,7 @@ class ResidentImages:
             "resident_file_bytes": sum(present.values()),
             "unique_images": len(present),
             "medium": "host tmpfs",
-            "swap_free": swap_free_tmpfs(self.directory) if records else None,
+            "swap_free": safe_medium if records else None,
             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
         }
 

@@ -8,7 +8,7 @@ import re
 import sqlite3
 import time
 import uuid
-from native import Error, Uncertain, digest, encode, image_tokens, sync_dir
+from native import Error, Uncertain, check_image_file, digest, encode, image_tokens, sync_dir
 from resident import ResidentImages
 
 
@@ -144,7 +144,7 @@ class Store:
             yield node
             start = node["parent"]
 
-    def image_source(self, snapshot, verify=True):
+    def image_source(self, snapshot, verify=True, times=None):
         if snapshot["compat"] != self.native.compat:
             raise Error(
                 "incompatible",
@@ -165,20 +165,18 @@ class Store:
         paths.append(("disk", self.native.images / (sha + ".slot")))
         status = "missing"
         for tier, path in paths:
-            try:
-                if not path.is_file():
-                    continue
+            info = check_image_file(
+                path,
+                sha,
+                snapshot["bytes"],
+                tokens=snapshot["tokens"] if verify else None,
+                limit=self.native.limit,
+                times=times,
+            )
+            if info["status"] in ("verified", "present"):
+                return "available", tier
+            if info["status"] != "missing":
                 status = "damaged"
-                if path.stat().st_size != snapshot["bytes"]:
-                    continue
-                if verify and (
-                    digest(path) != sha
-                    or image_tokens(path, self.native.limit) != snapshot["tokens"]
-                ):
-                    continue
-            except (Error, OSError):
-                continue
-            return "available", tier
         return status, None
 
     def valid(self, snapshot, verify=True):
@@ -195,24 +193,27 @@ class Store:
                 # The durable image was already checked. Report the disk route in the receipt.
                 pass
         if tier == "host_ram":
-            try:
-                native = self.native.restore(
-                    point["sha"], point["tokens"], point["bytes"], resident=True
-                )
-                return {"restore_tier": "host_ram", "native_restore_receipt": native}
-            except Uncertain:
-                raise
-            except Error:
-                # The server returned a definitive failure. Only use an independently
-                # verified disk copy of the exact point; an ambiguous native call stays fenced.
-                disk = self.native.images / (point["sha"] + ".slot")
-                if (
-                    not disk.is_file()
-                    or disk.stat().st_size != point["bytes"]
-                    or digest(disk) != point["sha"]
-                    or image_tokens(disk, self.native.limit) != point["tokens"]
-                ):
+            if self.ram.usable(point["sha"], point["bytes"]):
+                try:
+                    native = self.native.restore(
+                        point["sha"], point["tokens"], point["bytes"], resident=True
+                    )
+                    return {"restore_tier": "host_ram", "native_restore_receipt": native}
+                except Uncertain:
                     raise
+                except Error:
+                    pass  # definitive native rejection: check the independent disk copy
+            disk = check_image_file(
+                self.native.images / (point["sha"] + ".slot"),
+                point["sha"],
+                point["bytes"],
+                tokens=point["tokens"],
+                limit=self.native.limit,
+            )
+            if disk["status"] != "verified":
+                raise Error(
+                    "missing_image", "no eligible RAM path or verified disk fallback", disk=disk
+                )
         native = self.native.restore(point["sha"], point["tokens"], point["bytes"])
         return {"restore_tier": "disk", "native_restore_receipt": native}
 
@@ -360,15 +361,18 @@ class Store:
             if path:
                 path.unlink(missing_ok=True)
 
-    def choose(self, base, tokens):
+    def choose(self, base, tokens, times=None):
+        catalog_start = time.monotonic_ns() if times is not None else None
         skipped = []
         candidates = sorted(
             (snapshot for snapshot in self.chain(base) if tokens.startswith(snapshot["tokens"])),
             key=lambda snapshot: len(snapshot["tokens"]),
             reverse=True,
         )
+        if times is not None:
+            times["catalog_candidates_ms"] = (time.monotonic_ns() - catalog_start) / 1e6
         for snapshot in candidates:
-            status, tier = self.image_source(snapshot)
+            status, tier = self.image_source(snapshot, times=times)
             if status in ("available", "empty"):
                 return {**dict(snapshot), "restore_tier": tier}, skipped
             skipped.append({"snapshot": snapshot["id"], "reason": status})
