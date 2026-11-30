@@ -1,0 +1,2153 @@
+{
+  "clock": "CLOCK_MONOTONIC; native first input dispatch to return from existing llama_synchronize after final logits batch",
+  "span_ns": 79357126277,
+  "lo": 554270804304691,
+  "hi": 554350161430968,
+  "device_contexts": [
+    [
+      0,
+      1
+    ]
+  ],
+  "activity_ns": {
+    "kernel_only": 31820687860,
+    "copy_only": 46472146603,
+    "both": 0,
+    "neither": 1064291814
+  },
+  "percentages": {
+    "kernel_only": 40.09808488897179,
+    "copy_only": 58.56077303100248,
+    "both": 0.0,
+    "neither": 1.3411420800257263
+  },
+  "kernel_union_ns": 31820687860,
+  "copy_union_ns": 46472146603,
+  "kinds_in_span": {
+    "1": 66849,
+    "2": 2780,
+    "4": 93288,
+    "5": 953311,
+    "10": 281243,
+    "38": 3455
+  },
+  "all_kinds": {
+    "1": 66849,
+    "2": 2780,
+    "4": 93288,
+    "5": 953317,
+    "10": 281243,
+    "38": 3461
+  },
+  "partly_clipped": {},
+  "invalid_timestamps": {},
+  "directions": {
+    "HtoD": {
+      "count": 65376,
+      "complete_bytes": 441584791748,
+      "partial_record_full_bytes": 0,
+      "union_ns": 46432576880,
+      "record_ns_sum": 46432576880,
+      "with_kernel_ns": 0,
+      "without_kernel_ns": 46432576880
+    },
+    "DtoD": {
+      "count": 216,
+      "complete_bytes": 1911554048,
+      "partial_record_full_bytes": 0,
+      "union_ns": 4581019,
+      "record_ns_sum": 4581019,
+      "with_kernel_ns": 0,
+      "without_kernel_ns": 4581019
+    },
+    "DtoH": {
+      "count": 1257,
+      "complete_bytes": 245557696,
+      "partial_record_full_bytes": 0,
+      "union_ns": 34988704,
+      "record_ns_sum": 34988704,
+      "with_kernel_ns": 0,
+      "without_kernel_ns": 34988704
+    }
+  },
+  "streams": {
+    "d0.c1.s13": {
+      "kernels": 0,
+      "copies": 153,
+      "complete_bytes": {
+        "HtoD": 426612932
+      },
+      "kernel_union_ns": 0,
+      "copy_union_ns": 47565665,
+      "within_stream_overlap_ns": 0
+    },
+    "d0.c1.s14": {
+      "kernels": 281243,
+      "copies": 66696,
+      "complete_bytes": {
+        "DtoD": 1911554048,
+        "DtoH": 245557696,
+        "HtoD": 441158178816
+      },
+      "kernel_union_ns": 31820687860,
+      "copy_union_ns": 46424580938,
+      "within_stream_overlap_ns": 0
+    }
+  },
+  "kernel_names_by_summed_duration": [
+    {
+      "name": "_Z18flash_attn_ext_f16ILi512ELi512ELi8ELi8ELb0ELb0ELb0EEvPKcS1_S1_S1_S1_PKiPfP6float2ffffjfi5uint3iiiiiiiiiiiliiliiiiil",
+      "count": 320,
+      "sum_ns": 20503332317,
+      "union_ns": 20503332317
+    },
+    {
+      "name": "_Z24dequantize_block_iq3_xxsI6__halfEvPKvPT_",
+      "count": 13040,
+      "sum_ns": 2264618168,
+      "union_ns": 2264618168
+    },
+    {
+      "name": "_Z28lightning_indexer_kernel_vecILi8ELi64ELl128ELl32EL9ggml_type1EEvPKfPKcS2_PK6__halfPflllmmmmmmmmmmmmmmml",
+      "count": 64,
+      "sum_ns": 1575948875,
+      "union_ns": 1575948875
+    },
+    {
+      "name": "_Z22dequantize_block_mxfp4I6__halfEvPKvPT_",
+      "count": 10898,
+      "sum_ns": 1146693634,
+      "union_ns": 1146693634
+    },
+    {
+      "name": "_Z22dequantize_block_iq3_sI6__halfEvPKvPT_",
+      "count": 4981,
+      "sum_ns": 871945342,
+      "union_ns": 871945342
+    },
+    {
+      "name": "_ZN7cutlass7Kernel2I61cutlass_70_wmma_tensorop_s161616gemm_f16_16x16_64x2_tn_align8EEvNT_6ParamsE",
+      "count": 20358,
+      "sum_ns": 832035235,
+      "union_ns": 832035235
+    },
+    {
+      "name": "_Z10cpy_scalarIXadL_ZN36_INTERNAL_a01efc22_6_cpy_cu_bfba63e212cpy_1_scalarI6__halfS2_EEvPKcPcEEEvS4_S5_lllllllllllllll",
+      "count": 304,
+      "sum_ns": 338257334,
+      "union_ns": 338257334
+    },
+    {
+      "name": "_Z17gemv2T_kernel_valIii6__halffffLi128ELi16ELi4ELi4ELb0ELb0E18cublasGemvParamsExIi30cublasGemvTensorStridedBatchedIKS0_ES2_IKfES2_IfEfEEvT11_T4_SA_",
+      "count": 7943,
+      "sum_ns": 305407095,
+      "union_ns": 305407095
+    },
+    {
+      "name": "_Z21dequantize_block_q6_KI6__halfEvPKvPT_",
+      "count": 1616,
+      "sum_ns": 240212691,
+      "union_ns": 240212691
+    },
+    {
+      "name": "_Z22dequantize_block_iq2_sI6__halfEvPKvPT_",
+      "count": 1342,
+      "sum_ns": 236933432,
+      "union_ns": 236933432
+    },
+    {
+      "name": "_ZN7cutlass7Kernel2I61cutlass_70_wmma_tensorop_s161616gemm_f16_32x32_64x2_tn_align8EEvNT_6ParamsE",
+      "count": 1986,
+      "sum_ns": 208992069,
+      "union_ns": 208992069
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type18ELi16ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 5155,
+      "sum_ns": 207186753,
+      "union_ns": 207186753
+    },
+    {
+      "name": "volta_s884gemm_fp16_128x64_ldg8_tn",
+      "count": 1270,
+      "sum_ns": 191272178,
+      "union_ns": 191272178
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 10483,
+      "sum_ns": 179145934,
+      "union_ns": 179145934
+    },
+    {
+      "name": "_ZN7cutlass7Kernel2I48cutlass_70_tensorop_s884gemm_f16_64x64_tn_align8EEvNT_6ParamsE",
+      "count": 704,
+      "sum_ns": 176085006,
+      "union_ns": 176085006
+    },
+    {
+      "name": "_Z11concat_contItLi2EEvPKT_S2_PS0_llllll",
+      "count": 304,
+      "sum_ns": 133309905,
+      "union_ns": 133309905
+    },
+    {
+      "name": "_Z23convert_unary_cont_vec4If6__halfEvPKvPT0_l",
+      "count": 32957,
+      "sum_ns": 112364209,
+      "union_ns": 112364209
+    },
+    {
+      "name": "_Z13quantize_q8_1PKfPvlllllj5uint3",
+      "count": 47956,
+      "sum_ns": 110295482,
+      "union_ns": 110295482
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi2ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 5381,
+      "sum_ns": 104783797,
+      "union_ns": 104783797
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type18ELi24ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 1991,
+      "sum_ns": 97980771,
+      "union_ns": 97980771
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi3ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 3382,
+      "sum_ns": 77504787,
+      "union_ns": 77504787
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type39ELi16ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 2062,
+      "sum_ns": 77097031,
+      "union_ns": 77097031
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 4738,
+      "sum_ns": 72667822,
+      "union_ns": 72667822
+    },
+    {
+      "name": "volta_s884gemm_fp16_64x64_ldg8_tn",
+      "count": 320,
+      "sum_ns": 72219916,
+      "union_ns": 72219916
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi4ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 2613,
+      "sum_ns": 66990202,
+      "union_ns": 66990202
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type22ELi16ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 1480,
+      "sum_ns": 63380574,
+      "union_ns": 63380574
+    },
+    {
+      "name": "volta_s884gemm_fp16_256x128_ldg8_tn",
+      "count": 376,
+      "sum_ns": 61445011,
+      "union_ns": 61445011
+    },
+    {
+      "name": "_ZN8cublasLt19splitKreduce_kernelILi32ELi16EiffffLb0EfffLb1ELb0ELb0ELb0EEEvNS_18cublasSplitKParamsIT4_EEPKT2_PKT8_PT7_PT3_PKS2_SF_PKT9_S6_PSG_PvlPS2_PiSL_SL_SF_SF_SF_SF_SF_",
+      "count": 19065,
+      "sum_ns": 59891745,
+      "union_ns": 59891745
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi8ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1396,
+      "sum_ns": 54715527,
+      "union_ns": 54715527
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi6ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1677,
+      "sum_ns": 54160274,
+      "union_ns": 54160274
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type18ELi32ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 929,
+      "sum_ns": 52557268,
+      "union_ns": 52557268
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi5ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 2016,
+      "sum_ns": 50920189,
+      "union_ns": 50920189
+    },
+    {
+      "name": "_Z11concat_contItLi0EEvPKT_S2_PS0_llllll",
+      "count": 304,
+      "sum_ns": 50834108,
+      "union_ns": 50834108
+    },
+    {
+      "name": "_Z25dequantize_block_q8_0_f16ILb0EEvPKvP6__halfl",
+      "count": 736,
+      "sum_ns": 49333905,
+      "union_ns": 49333905
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type18ELi7ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1345,
+      "sum_ns": 47767646,
+      "union_ns": 47767646
+    },
+    {
+      "name": "_Z17quantize_mmq_q8_1IL18mmq_q8_1_ds_layout0ELb0EEvPKfPKiPvllllliii",
+      "count": 15891,
+      "sum_ns": 47042745,
+      "union_ns": 47042745
+    },
+    {
+      "name": "_Z20k_get_rows_float_vecIfEvPKT_PKiPS0_ll5uint3mmmmmmmmm",
+      "count": 1984,
+      "sum_ns": 46884965,
+      "union_ns": 46884965
+    },
+    {
+      "name": "_Z16dsv4_hc_post_f32ILb1ELb0EEvPKfS1_S1_S1_Pfllllllllllllllllff",
+      "count": 640,
+      "sum_ns": 46020953,
+      "union_ns": 46020953
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi2ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 2428,
+      "sum_ns": 38381808,
+      "union_ns": 38381808
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type39ELi24ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 826,
+      "sum_ns": 37982626,
+      "union_ns": 37982626
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1892,
+      "sum_ns": 33698008,
+      "union_ns": 33698008
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type22ELi24ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 638,
+      "sum_ns": 32032443,
+      "union_ns": 32032443
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type18ELi40ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 473,
+      "sum_ns": 29997859,
+      "union_ns": 29997859
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi3ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1528,
+      "sum_ns": 27794993,
+      "union_ns": 27794993
+    },
+    {
+      "name": "_Z12rms_norm_f32ILi1024ELi1ELb0ELb0ELb0ELb0EEvPKfPfiiilllfS1_lll5uint3S3_S3_S3_S1_lllS3_S3_S3_S3_f",
+      "count": 640,
+      "sum_ns": 27590258,
+      "union_ns": 27590258
+    },
+    {
+      "name": "volta_sgemm_32x32_sliced1x4_tn",
+      "count": 704,
+      "sum_ns": 27297783,
+      "union_ns": 27297783
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type18ELi64ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 306,
+      "sum_ns": 24795819,
+      "union_ns": 24795819
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type18ELi48ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 351,
+      "sum_ns": 24555510,
+      "union_ns": 24555510
+    },
+    {
+      "name": "volta_sgemm_128x32_tn",
+      "count": 320,
+      "sum_ns": 23889994,
+      "union_ns": 23889994
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi4ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1109,
+      "sum_ns": 23070179,
+      "union_ns": 23070179
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi8ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 564,
+      "sum_ns": 22759954,
+      "union_ns": 22759954
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type18ELi16ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 5155,
+      "sum_ns": 22678204,
+      "union_ns": 22678204
+    },
+    {
+      "name": "_Z21top_k_radix_histogramILi256ELi8EEvPKfPK17top_k_radix_statePiiii",
+      "count": 288,
+      "sum_ns": 22360175,
+      "union_ns": 22360175
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi2ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1030,
+      "sum_ns": 21110818,
+      "union_ns": 21110818
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi5ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 850,
+      "sum_ns": 19912679,
+      "union_ns": 19912679
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type39ELi32ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 360,
+      "sum_ns": 19072557,
+      "union_ns": 19072557
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi6ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 716,
+      "sum_ns": 17921822,
+      "union_ns": 17921822
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi8ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 580,
+      "sum_ns": 17235718,
+      "union_ns": 17235718
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type39ELi7ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 565,
+      "sum_ns": 15615211,
+      "union_ns": 15615211
+    },
+    {
+      "name": "_Z21dequantize_block_q5_KI6__halfEvPKvPT_",
+      "count": 344,
+      "sum_ns": 14390874,
+      "union_ns": 14390874
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi7ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 386,
+      "sum_ns": 14171856,
+      "union_ns": 14171856
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi6ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 414,
+      "sum_ns": 13996848,
+      "union_ns": 13996848
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type22ELi32ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 236,
+      "sum_ns": 13922809,
+      "union_ns": 13922809
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi3ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 594,
+      "sum_ns": 13636758,
+      "union_ns": 13636758
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type39ELi40ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 222,
+      "sum_ns": 13274305,
+      "union_ns": 13274305
+    },
+    {
+      "name": "_Z9rope_normILb1ELb0EffEvPKT1_PT2_iiiiiiiiiiiPKifff14rope_corr_dimsfPKfPKlib",
+      "count": 448,
+      "sum_ns": 12810235,
+      "union_ns": 12810235
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi4ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 476,
+      "sum_ns": 12690150,
+      "union_ns": 12690150
+    },
+    {
+      "name": "_Z11k_bin_bcastIXadL_ZN42_INTERNAL_3b8ea669_11_binbcast_cu_6840010b6op_addEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_",
+      "count": 1659,
+      "sum_ns": 12380368,
+      "union_ns": 12380368
+    },
+    {
+      "name": "_Z9rope_normILb0ELb0EffEvPKT1_PT2_iiiiiiiiiiiPKifff14rope_corr_dimsfPKfPKlib",
+      "count": 320,
+      "sum_ns": 11952969,
+      "union_ns": 11952969
+    },
+    {
+      "name": "_Z15dsv4_hc_pre_f32ILb0EEvPKfS1_Pflllllllllllf",
+      "count": 632,
+      "sum_ns": 11949037,
+      "union_ns": 11949037
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type39ELi64ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 151,
+      "sum_ns": 11736131,
+      "union_ns": 11736131
+    },
+    {
+      "name": "_Z10cpy_scalarIXadL_ZN36_INTERNAL_a01efc22_6_cpy_cu_bfba63e212cpy_1_scalarIffEEvPKcPcEEEvS3_S4_lllllllllllllll",
+      "count": 320,
+      "sum_ns": 11674919,
+      "union_ns": 11674919
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type22ELi5ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 416,
+      "sum_ns": 10999696,
+      "union_ns": 10999696
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type21ELi16ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 248,
+      "sum_ns": 10808783,
+      "union_ns": 10808783
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type18ELi24ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 1991,
+      "sum_ns": 10598439,
+      "union_ns": 10598439
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type39ELi16ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 2062,
+      "sum_ns": 10036971,
+      "union_ns": 10036971
+    },
+    {
+      "name": "_Z19swiglu_clamp_kernelIfEvPKT_S2_PS0_llllf",
+      "count": 640,
+      "sum_ns": 9943771,
+      "union_ns": 9943771
+    },
+    {
+      "name": "_Z17top_k_mask_kernelI6__halfEvPKT_PKiPKfS5_S5_PS1_llllllllllllllllllllllllllllllb",
+      "count": 304,
+      "sum_ns": 9814994,
+      "union_ns": 9814994
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type39ELi48ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 145,
+      "sum_ns": 9545035,
+      "union_ns": 9545035
+    },
+    {
+      "name": "_Z26moe_weighted_reduction_f32PKfS0_S0_Pfli",
+      "count": 320,
+      "sum_ns": 8992817,
+      "union_ns": 8992817
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 468,
+      "sum_ns": 8877504,
+      "union_ns": 8877504
+    },
+    {
+      "name": "_Z12rms_norm_f32ILi1024ELi4ELb1ELb1ELb0ELb0EEvPKfPfiiilllfS1_lll5uint3S3_S3_S3_S1_lllS3_S3_S3_S3_f",
+      "count": 657,
+      "sum_ns": 6867767,
+      "union_ns": 6867767
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type22ELi16ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 1480,
+      "sum_ns": 6606055,
+      "union_ns": 6606055
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi2ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 282,
+      "sum_ns": 5958286,
+      "union_ns": 5958286
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type18ELi32ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 929,
+      "sum_ns": 5878987,
+      "union_ns": 5878987
+    },
+    {
+      "name": "_Z16dsv4_hc_comb_f32PKfS0_S0_Pfllllllllfi",
+      "count": 640,
+      "sum_ns": 5663062,
+      "union_ns": 5663062
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type22ELi40ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 80,
+      "sum_ns": 5237594,
+      "union_ns": 5237594
+    },
+    {
+      "name": "_Z18top_k_radix_selectILi256ELi8EEvPKiP17top_k_radix_stateii",
+      "count": 288,
+      "sum_ns": 5205856,
+      "union_ns": 5205856
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type39ELi24ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 826,
+      "sum_ns": 4811421,
+      "union_ns": 4811421
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi3ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 188,
+      "sum_ns": 4606143,
+      "union_ns": 4606143
+    },
+    {
+      "name": "_Z11k_bin_bcastIXadL_ZN42_INTERNAL_3b8ea669_11_binbcast_cu_6840010b6op_mulEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_",
+      "count": 1364,
+      "sum_ns": 4428184,
+      "union_ns": 4428184
+    },
+    {
+      "name": "_Z18top_k_radix_gatherILi256EEvPKfPiP17top_k_radix_stateiii",
+      "count": 72,
+      "sum_ns": 4379872,
+      "union_ns": 4379872
+    },
+    {
+      "name": "_Z13topk_moe_cudaILi384ELb1EEvPKfPfPiS2_iiff15topk_moe_config",
+      "count": 320,
+      "sum_ns": 4336407,
+      "union_ns": 4336407
+    },
+    {
+      "name": "_Z11k_bin_bcastIXadL_ZN42_INTERNAL_3b8ea669_11_binbcast_cu_6840010b9op_repeatEffEEfffJEEvPKT0_PKT1_PT2_jjj5uint3S9_S9_S9_S9_jjjjjjjjjjjDpT3_",
+      "count": 56,
+      "sum_ns": 4090017,
+      "union_ns": 4090017
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type22ELi48ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 56,
+      "sum_ns": 4074430,
+      "union_ns": 4074430
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type21ELi24ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 74,
+      "sum_ns": 3982557,
+      "union_ns": 3982557
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi4ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 134,
+      "sum_ns": 3646658,
+      "union_ns": 3646658
+    },
+    {
+      "name": "_Z9scale_f32IfEvPKT_PS0_ffj5uint3S4_S4_jjjjjj",
+      "count": 2016,
+      "sum_ns": 3589151,
+      "union_ns": 3589151
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type22ELi24ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 638,
+      "sum_ns": 3309442,
+      "union_ns": 3309442
+    },
+    {
+      "name": "_Z15reduce_rows_f32ILb0EEvPKfPfi",
+      "count": 368,
+      "sum_ns": 3304359,
+      "union_ns": 3304359
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type18ELi40ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 473,
+      "sum_ns": 3299167,
+      "union_ns": 3299167
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi5ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 100,
+      "sum_ns": 3133321,
+      "union_ns": 3133321
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type22ELi64ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 34,
+      "sum_ns": 2922731,
+      "union_ns": 2922731
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type18ELi64ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 306,
+      "sum_ns": 2893286,
+      "union_ns": 2893286
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type18ELi48ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 351,
+      "sum_ns": 2831630,
+      "union_ns": 2831630
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi6ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 78,
+      "sum_ns": 2639854,
+      "union_ns": 2639854
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type39ELi32ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 360,
+      "sum_ns": 2502817,
+      "union_ns": 2502817
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi8ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 62,
+      "sum_ns": 2457552,
+      "union_ns": 2457552
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type21ELi7ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 64,
+      "sum_ns": 2363277,
+      "union_ns": 2363277
+    },
+    {
+      "name": "_Z15unary_op_kernelIXadL_ZN38_INTERNAL_fcc1fc88_8_unary_cu_eb6d536610op_sigmoidEfEEfEvPKT0_PS1_i",
+      "count": 1296,
+      "sum_ns": 2283791,
+      "union_ns": 2283791
+    },
+    {
+      "name": "_Z12soft_max_f32ILb1ELi0ELi0EfEvPKfPKT2_S1_Pf15soft_max_params",
+      "count": 32,
+      "sum_ns": 2188365,
+      "union_ns": 2188365
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type21ELi40ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 26,
+      "sum_ns": 1729045,
+      "union_ns": 1729045
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type39ELi40ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 222,
+      "sum_ns": 1701140,
+      "union_ns": 1701140
+    },
+    {
+      "name": "_Z12rms_norm_f32ILi512ELi1ELb1ELb1ELb0ELb0EEvPKfPfiiilllfS1_lll5uint3S3_S3_S3_S1_lllS3_S3_S3_S3_f",
+      "count": 320,
+      "sum_ns": 1559466,
+      "union_ns": 1559466
+    },
+    {
+      "name": "_Z12rms_norm_f32ILi128ELi1ELb1ELb1ELb0ELb0EEvPKfPfiiilllfS1_lll5uint3S3_S3_S3_S1_lllS3_S3_S3_S3_f",
+      "count": 352,
+      "sum_ns": 1513181,
+      "union_ns": 1513181
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type39ELi64ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 151,
+      "sum_ns": 1494038,
+      "union_ns": 1494038
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type22ELi32ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 236,
+      "sum_ns": 1456310,
+      "union_ns": 1456310
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type21ELi32ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 24,
+      "sum_ns": 1442551,
+      "union_ns": 1442551
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type39ELi48ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 145,
+      "sum_ns": 1221334,
+      "union_ns": 1221334
+    },
+    {
+      "name": "_Z13mul_mat_vec_fI13__nv_bfloat16fLi1ELi256ELb0ELb0EEvPKT_PKfPKi31ggml_cuda_mm_fusion_args_devicePfi5uint3iiiSA_iiiSA_iiii",
+      "count": 32,
+      "sum_ns": 1152894,
+      "union_ns": 1152894
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type21ELi48ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 16,
+      "sum_ns": 1135928,
+      "union_ns": 1135928
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type21ELi16ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 248,
+      "sum_ns": 1118935,
+      "union_ns": 1118935
+    },
+    {
+      "name": "_Z9rope_normILb1ELb0Ef6__halfEvPKT1_PT2_iiiiiiiiiiiPKifff14rope_corr_dimsfPKfPKlib",
+      "count": 320,
+      "sum_ns": 1096940,
+      "union_ns": 1096940
+    },
+    {
+      "name": "_Z13mul_mat_vec_qIL9ggml_type8ELi1ELb0ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj",
+      "count": 1,
+      "sum_ns": 748762,
+      "union_ns": 748762
+    },
+    {
+      "name": "_Z11k_bin_bcastIXadL_ZN42_INTERNAL_3b8ea669_11_binbcast_cu_6840010b6op_divEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_",
+      "count": 320,
+      "sum_ns": 733691,
+      "union_ns": 733691
+    },
+    {
+      "name": "_Z9mul_mat_qIL9ggml_type21ELi64ELb0EL9ggml_prec30ELb0EEvPKcS3_PKiS5_S5_PfS6_PKf11ggml_glu_opf5uint3iiiiiSA_SA_iiiSA_SA_iiiSA_",
+      "count": 8,
+      "sum_ns": 665500,
+      "union_ns": 665500
+    },
+    {
+      "name": "_Z18pool1d_nchw_kerneliiiiiiPKfPf12ggml_op_pool",
+      "count": 8,
+      "sum_ns": 579164,
+      "union_ns": 579164
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type22ELi40ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 80,
+      "sum_ns": 548413,
+      "union_ns": 548413
+    },
+    {
+      "name": "_Z11fill_kernelIfEvPT_lS0_",
+      "count": 72,
+      "sum_ns": 539742,
+      "union_ns": 539742
+    },
+    {
+      "name": "_Z10k_set_rowsIfifEvPKT_PKT0_PT1_llllllllllllll5uint3S8_S8_S8_S8_",
+      "count": 96,
+      "sum_ns": 508159,
+      "union_ns": 508159
+    },
+    {
+      "name": "_Z12rms_norm_f32ILi1024ELi4ELb1ELb0ELb0ELb0EEvPKfPfiiilllfS1_lll5uint3S3_S3_S3_S1_lllS3_S3_S3_S3_f",
+      "count": 16,
+      "sum_ns": 460765,
+      "union_ns": 460765
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type22ELi48ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 56,
+      "sum_ns": 434524,
+      "union_ns": 434524
+    },
+    {
+      "name": "_Z20cpy_scalar_transposeIfEvPKcPclllllllllllllll",
+      "count": 48,
+      "sum_ns": 425855,
+      "union_ns": 425855
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type21ELi24ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 74,
+      "sum_ns": 398752,
+      "union_ns": 398752
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type22ELi64ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 34,
+      "sum_ns": 315488,
+      "union_ns": 315488
+    },
+    {
+      "name": "_Z11concat_contIjLi1EEvPKT_S2_PS0_llllll",
+      "count": 64,
+      "sum_ns": 244864,
+      "union_ns": 244864
+    },
+    {
+      "name": "_Z16top_k_radix_initP17top_k_radix_stateii",
+      "count": 72,
+      "sum_ns": 219584,
+      "union_ns": 219584
+    },
+    {
+      "name": "_Z23convert_unary_cont_vec4I13__nv_bfloat16fEvPKvPT0_l",
+      "count": 64,
+      "sum_ns": 204288,
+      "union_ns": 204288
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type21ELi40ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 26,
+      "sum_ns": 187806,
+      "union_ns": 187806
+    },
+    {
+      "name": "_Z26top_k_radix_reset_countersP17top_k_radix_statei",
+      "count": 72,
+      "sum_ns": 176348,
+      "union_ns": 176348
+    },
+    {
+      "name": "_Z16k_get_rows_floatIffEvPKT_PKiPT0_ll5uint3mmmmmmmmm",
+      "count": 66,
+      "sum_ns": 171200,
+      "union_ns": 171200
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type21ELi32ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 24,
+      "sum_ns": 149313,
+      "union_ns": 149313
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type21ELi48ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 16,
+      "sum_ns": 128352,
+      "union_ns": 128352
+    },
+    {
+      "name": "_Z11concat_contIjLi0EEvPKT_S2_PS0_llllll",
+      "count": 32,
+      "sum_ns": 107582,
+      "union_ns": 107582
+    },
+    {
+      "name": "_Z12rms_norm_f32ILi32ELi1ELb1ELb1ELb0ELb0EEvPKfPfiiilllfS1_lll5uint3S3_S3_S3_S1_lllS3_S3_S3_S3_f",
+      "count": 32,
+      "sum_ns": 100927,
+      "union_ns": 100927
+    },
+    {
+      "name": "_Z10k_set_rowsIfl6__halfEvPKT_PKT0_PT1_llllllllllllll5uint3S9_S9_S9_S9_",
+      "count": 32,
+      "sum_ns": 94976,
+      "union_ns": 94976
+    },
+    {
+      "name": "_Z24mul_mat_q_stream_k_fixupIL9ggml_type21ELi64ELb0EL9ggml_prec30EEvPKiS3_PfS4_5uint3iiiS5_iS5_iS5_",
+      "count": 8,
+      "sum_ns": 76159,
+      "union_ns": 76159
+    },
+    {
+      "name": "_Z15unary_op_kernelIXadL_ZN38_INTERNAL_fcc1fc88_8_unary_cu_eb6d53666op_absEfEEfEvPKT0_PS1_i",
+      "count": 16,
+      "sum_ns": 39487,
+      "union_ns": 39487
+    },
+    {
+      "name": "_Z15op_clamp_kernelIfEvPKT_PS0_S0_S0_j5uint3S4_S4_jjjjjj",
+      "count": 16,
+      "sum_ns": 34111,
+      "union_ns": 34111
+    },
+    {
+      "name": "_Z15unary_op_kernelIXadL_ZN38_INTERNAL_fcc1fc88_8_unary_cu_eb6d53667op_sqrtEfEEfEvPKT0_PS1_i",
+      "count": 16,
+      "sum_ns": 31551,
+      "union_ns": 31551
+    },
+    {
+      "name": "_Z15unary_op_kernelIXadL_ZN38_INTERNAL_fcc1fc88_8_unary_cu_eb6d53667op_stepEfEEfEvPKT0_PS1_i",
+      "count": 16,
+      "sum_ns": 27298,
+      "union_ns": 27298
+    },
+    {
+      "name": "_Z15unary_op_kernelIXadL_ZN38_INTERNAL_fcc1fc88_8_unary_cu_eb6d53666op_negEfEEfEvPKT0_PS1_i",
+      "count": 16,
+      "sum_ns": 26816,
+      "union_ns": 26816
+    }
+  ],
+  "copy_sizes_by_bytes": [
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 4516352,
+      "records": 24135,
+      "total_bytes": 109002155520
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 6267392,
+      "records": 13640,
+      "total_bytes": 85487226880
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 9032192,
+      "records": 6563,
+      "total_bytes": 59278276096
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 12534272,
+      "records": 3661,
+      "total_bytes": 45887969792
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 13548032,
+      "records": 1806,
+      "total_bytes": 24467745792
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 3779072,
+      "records": 5454,
+      "total_bytes": 20611058688
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 18801152,
+      "records": 974,
+      "total_bytes": 18312322048
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 5069312,
+      "records": 3508,
+      "total_bytes": 17783146496
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 7557632,
+      "records": 1353,
+      "total_bytes": 10225476096
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 10138112,
+      "records": 984,
+      "total_bytes": 9975902208
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 18063872,
+      "records": 437,
+      "total_bytes": 7893912064
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 25068032,
+      "records": 314,
+      "total_bytes": 7871362048
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 22579712,
+      "records": 195,
+      "total_bytes": 4403043840
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 15206912,
+      "records": 253,
+      "total_bytes": 3847348736
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 11336192,
+      "records": 327,
+      "total_bytes": 3706934784
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 31334912,
+      "records": 91,
+      "total_bytes": 2851476992
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 27095552,
+      "records": 44,
+      "total_bytes": 1192204288
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 37601792,
+      "records": 30,
+      "total_bytes": 1128053760
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 15114752,
+      "records": 70,
+      "total_bytes": 1058032640
+    },
+    {
+      "direction": "HtoD",
+      "bytes_per_record": 20275712,
+      "records": 52,
+      "total_bytes": 1054337024
+    }
+  ],
+  "api_by_union": [
+    {
+      "name": "runtime/cudaMemcpyAsync_v3020",
+      "count": 66809,
+      "union_ns": 49099216707,
+      "sum_ns": 49099216707
+    },
+    {
+      "name": "runtime/cudaStreamSynchronize_v3020",
+      "count": 3455,
+      "union_ns": 25784943688,
+      "sum_ns": 25784943688
+    },
+    {
+      "name": "runtime/cudaLaunchKernel_v7000",
+      "count": 258195,
+      "union_ns": 2379568778,
+      "sum_ns": 2379568778
+    },
+    {
+      "name": "driver/cuLaunchKernel",
+      "count": 23048,
+      "union_ns": 254436374,
+      "sum_ns": 254436374
+    },
+    {
+      "name": "runtime/cudaGetDevice_v3020",
+      "count": 278886,
+      "union_ns": 104011987,
+      "sum_ns": 104011987
+    },
+    {
+      "name": "runtime/cudaFuncSetAttribute_v9000",
+      "count": 97,
+      "union_ns": 59302372,
+      "sum_ns": 59302372
+    },
+    {
+      "name": "runtime/cudaGetLastError_v3020",
+      "count": 317522,
+      "union_ns": 47136281,
+      "sum_ns": 47136281
+    },
+    {
+      "name": "runtime/cudaMemsetAsync_v3020",
+      "count": 2780,
+      "union_ns": 25918579,
+      "sum_ns": 25918579
+    },
+    {
+      "name": "driver/cuKernelGetFunction",
+      "count": 23048,
+      "union_ns": 17774094,
+      "sum_ns": 17774094
+    },
+    {
+      "name": "driver/cuOccupancyMaxActiveBlocksPerMultiprocessorWithFlags",
+      "count": 23048,
+      "union_ns": 16753192,
+      "sum_ns": 16753192
+    },
+    {
+      "name": "runtime/cudaDeviceGetAttribute_v5000",
+      "count": 23069,
+      "union_ns": 13351483,
+      "sum_ns": 13351483
+    },
+    {
+      "name": "runtime/cudaGetSymbolAddress_v3020",
+      "count": 1,
+      "union_ns": 13343913,
+      "sum_ns": 13343913
+    },
+    {
+      "name": "runtime/cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags_v7000",
+      "count": 321,
+      "union_ns": 12039066,
+      "sum_ns": 12039066
+    },
+    {
+      "name": "runtime/cudaOccupancyMaxActiveBlocksPerMultiprocessor_v6050",
+      "count": 2020,
+      "union_ns": 10478738,
+      "sum_ns": 10478738
+    },
+    {
+      "name": "driver/cuLibraryLoadData",
+      "count": 2,
+      "union_ns": 7159408,
+      "sum_ns": 7159408
+    },
+    {
+      "name": "runtime/cudaGraphExecDestroy_v10000",
+      "count": 40,
+      "union_ns": 6878173,
+      "sum_ns": 6878173
+    },
+    {
+      "name": "driver/cuCtxGetCurrent",
+      "count": 23056,
+      "union_ns": 5870150,
+      "sum_ns": 5870150
+    },
+    {
+      "name": "runtime/cudaFuncGetAttributes_v3020",
+      "count": 36,
+      "union_ns": 2837365,
+      "sum_ns": 2837365
+    },
+    {
+      "name": "runtime/cudaFree_v3020",
+      "count": 1,
+      "union_ns": 2414593,
+      "sum_ns": 2414593
+    },
+    {
+      "name": "runtime/cudaMalloc_v3020",
+      "count": 8,
+      "union_ns": 1634812,
+      "sum_ns": 1634812
+    },
+    {
+      "name": "runtime/cudaMemcpy2DAsync_v3020",
+      "count": 40,
+      "union_ns": 763377,
+      "sum_ns": 763377
+    },
+    {
+      "name": "driver/cuDeviceGetAttribute",
+      "count": 222,
+      "union_ns": 749353,
+      "sum_ns": 749353
+    },
+    {
+      "name": "runtime/cudaGraphLaunch_v10000",
+      "count": 2,
+      "union_ns": 696383,
+      "sum_ns": 696383
+    },
+    {
+      "name": "runtime/cudaGraphInstantiate_v12000",
+      "count": 2,
+      "union_ns": 664340,
+      "sum_ns": 664340
+    },
+    {
+      "name": "driver/cuGetProcAddress_v2",
+      "count": 838,
+      "union_ns": 200523,
+      "sum_ns": 200523
+    },
+    {
+      "name": "driver/cuDeviceGetName",
+      "count": 3,
+      "union_ns": 67061,
+      "sum_ns": 67061
+    },
+    {
+      "name": "runtime/cudaGraphDestroy_v10000",
+      "count": 2,
+      "union_ns": 58130,
+      "sum_ns": 58130
+    },
+    {
+      "name": "runtime/cudaGraphExecUpdate_v10020",
+      "count": 1,
+      "union_ns": 50037,
+      "sum_ns": 50037
+    },
+    {
+      "name": "driver/cuLibraryGetKernel",
+      "count": 5,
+      "union_ns": 28536,
+      "sum_ns": 28536
+    },
+    {
+      "name": "runtime/cudaEventCreateWithFlags_v3020",
+      "count": 18,
+      "union_ns": 22072,
+      "sum_ns": 22072
+    },
+    {
+      "name": "runtime/cudaStreamBeginCapture_v10000",
+      "count": 2,
+      "union_ns": 15126,
+      "sum_ns": 15126
+    },
+    {
+      "name": "runtime/cudaStreamEndCapture_v10000",
+      "count": 2,
+      "union_ns": 13591,
+      "sum_ns": 13591
+    },
+    {
+      "name": "driver/cuInit",
+      "count": 4,
+      "union_ns": 11949,
+      "sum_ns": 11949
+    },
+    {
+      "name": "runtime/cudaGetDriverEntryPoint_v11030",
+      "count": 2,
+      "union_ns": 1764,
+      "sum_ns": 1764
+    },
+    {
+      "name": "driver/cuCtxGetLimit",
+      "count": 1,
+      "union_ns": 1744,
+      "sum_ns": 1744
+    },
+    {
+      "name": "driver/cuDeviceTotalMem_v2",
+      "count": 2,
+      "union_ns": 1372,
+      "sum_ns": 1372
+    },
+    {
+      "name": "driver/cuDeviceGet",
+      "count": 3,
+      "union_ns": 1148,
+      "sum_ns": 1148
+    },
+    {
+      "name": "driver/cuDeviceGetUuid",
+      "count": 2,
+      "union_ns": 1039,
+      "sum_ns": 1039
+    },
+    {
+      "name": "driver/cuModuleGetLoadingMode",
+      "count": 2,
+      "union_ns": 602,
+      "sum_ns": 602
+    },
+    {
+      "name": "driver/cuDriverGetVersion",
+      "count": 2,
+      "union_ns": 419,
+      "sum_ns": 419
+    },
+    {
+      "name": "driver/cuDeviceGetCount",
+      "count": 2,
+      "union_ns": 349,
+      "sum_ns": 349
+    }
+  ],
+  "host_explicit_sync_union_ns": 25784943688,
+  "host_explicit_sync_with_neither_ns": 145128381,
+  "any_host_api_with_neither_ns": 746928645,
+  "memset_union_ns": 4539897,
+  "memset_with_neither_ns": 4539897,
+  "host_api_matches": {
+    "HtoD": {
+      "counts": {
+        "device_records": 65376,
+        "with_host_record": 65376
+      },
+      "cpu_api_names": {
+        "runtime/cudaMemcpyAsync_v3020": 65376
+      },
+      "gpu_start_minus_earliest_matched_host_api_start_ns": {
+        "count": 65376,
+        "min": 6086,
+        "median": 23748207.0,
+        "max": 96150306
+      }
+    },
+    "kernel": {
+      "counts": {
+        "device_records": 281243,
+        "with_host_record": 281243
+      },
+      "cpu_api_names": {
+        "runtime/cudaLaunchKernel_v7000": 258091,
+        "driver/cuLaunchKernel": 23044,
+        "runtime/cudaGraphLaunch_v10000": 108
+      },
+      "gpu_start_minus_earliest_matched_host_api_start_ns": {
+        "count": 281243,
+        "min": 7577,
+        "median": 963736.0,
+        "max": 156170825
+      }
+    },
+    "DtoD": {
+      "counts": {
+        "device_records": 216,
+        "with_host_record": 216
+      },
+      "cpu_api_names": {
+        "runtime/cudaMemcpyAsync_v3020": 176,
+        "runtime/cudaMemcpy2DAsync_v3020": 38,
+        "runtime/cudaGraphLaunch_v10000": 2
+      },
+      "gpu_start_minus_earliest_matched_host_api_start_ns": {
+        "count": 216,
+        "min": 28944,
+        "median": 41346597.0,
+        "max": 62089501
+      }
+    },
+    "DtoH": {
+      "counts": {
+        "device_records": 1257,
+        "with_host_record": 1257
+      },
+      "cpu_api_names": {
+        "runtime/cudaMemcpyAsync_v3020": 1257
+      },
+      "gpu_start_minus_earliest_matched_host_api_start_ns": {
+        "count": 1257,
+        "min": 13701,
+        "median": 42958433.0,
+        "max": 111798945
+      }
+    }
+  },
+  "CPU_api_pid_thread_count": 1,
+  "events": {
+    "event_records": {},
+    "syncs": {
+      "type_3": 3455
+    },
+    "wait_event_edges": {}
+  },
+  "longest_neither": [
+    [
+      0,
+      57000122
+    ],
+    [
+      79940207,
+      36647535
+    ],
+    [
+      40005981846,
+      29013347
+    ],
+    [
+      68376365089,
+      28175593
+    ],
+    [
+      20798485009,
+      27909135
+    ],
+    [
+      57596918,
+      22282297
+    ],
+    [
+      58940973528,
+      22022904
+    ],
+    [
+      10957413449,
+      19941194
+    ],
+    [
+      49453312174,
+      18643986
+    ],
+    [
+      136321290,
+      17917018
+    ]
+  ],
+  "one_second_bins": [
+    {
+      "offset_ns": 0,
+      "span_ns": 1000000000,
+      "kernel_only": 255339623,
+      "copy_only": 558119995,
+      "both": 0,
+      "neither": 186540382
+    },
+    {
+      "offset_ns": 1000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 350121806,
+      "copy_only": 632271557,
+      "both": 0,
+      "neither": 17606637
+    },
+    {
+      "offset_ns": 2000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 335817307,
+      "copy_only": 653295917,
+      "both": 0,
+      "neither": 10886776
+    },
+    {
+      "offset_ns": 3000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 306560841,
+      "copy_only": 684177468,
+      "both": 0,
+      "neither": 9261691
+    },
+    {
+      "offset_ns": 4000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 291008025,
+      "copy_only": 699786603,
+      "both": 0,
+      "neither": 9205372
+    },
+    {
+      "offset_ns": 5000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 441071785,
+      "copy_only": 550983233,
+      "both": 0,
+      "neither": 7944982
+    },
+    {
+      "offset_ns": 6000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 367344945,
+      "copy_only": 608400767,
+      "both": 0,
+      "neither": 24254288
+    },
+    {
+      "offset_ns": 7000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 382272700,
+      "copy_only": 611294215,
+      "both": 0,
+      "neither": 6433085
+    },
+    {
+      "offset_ns": 8000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 353382507,
+      "copy_only": 639482045,
+      "both": 0,
+      "neither": 7135448
+    },
+    {
+      "offset_ns": 9000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 383456732,
+      "copy_only": 608090627,
+      "both": 0,
+      "neither": 8452641
+    },
+    {
+      "offset_ns": 10000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 615779086,
+      "copy_only": 353066761,
+      "both": 0,
+      "neither": 31154153
+    },
+    {
+      "offset_ns": 11000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 383056420,
+      "copy_only": 605529523,
+      "both": 0,
+      "neither": 11414057
+    },
+    {
+      "offset_ns": 12000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 377621687,
+      "copy_only": 612294059,
+      "both": 0,
+      "neither": 10084254
+    },
+    {
+      "offset_ns": 13000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 324922115,
+      "copy_only": 665987090,
+      "both": 0,
+      "neither": 9090795
+    },
+    {
+      "offset_ns": 14000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 285767300,
+      "copy_only": 705600832,
+      "both": 0,
+      "neither": 8631868
+    },
+    {
+      "offset_ns": 15000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 474074635,
+      "copy_only": 518370861,
+      "both": 0,
+      "neither": 7554504
+    },
+    {
+      "offset_ns": 16000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 400077391,
+      "copy_only": 592626916,
+      "both": 0,
+      "neither": 7295693
+    },
+    {
+      "offset_ns": 17000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 379207553,
+      "copy_only": 614683122,
+      "both": 0,
+      "neither": 6109325
+    },
+    {
+      "offset_ns": 18000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 353180679,
+      "copy_only": 639854729,
+      "both": 0,
+      "neither": 6964592
+    },
+    {
+      "offset_ns": 19000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 415663691,
+      "copy_only": 576791759,
+      "both": 0,
+      "neither": 7544550
+    },
+    {
+      "offset_ns": 20000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 590496730,
+      "copy_only": 371205660,
+      "both": 0,
+      "neither": 38297610
+    },
+    {
+      "offset_ns": 21000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 412669474,
+      "copy_only": 576568005,
+      "both": 0,
+      "neither": 10762521
+    },
+    {
+      "offset_ns": 22000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 354513142,
+      "copy_only": 635370702,
+      "both": 0,
+      "neither": 10116156
+    },
+    {
+      "offset_ns": 23000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 355522274,
+      "copy_only": 635107853,
+      "both": 0,
+      "neither": 9369873
+    },
+    {
+      "offset_ns": 24000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 293085256,
+      "copy_only": 698037857,
+      "both": 0,
+      "neither": 8876887
+    },
+    {
+      "offset_ns": 25000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 512970083,
+      "copy_only": 479357307,
+      "both": 0,
+      "neither": 7672610
+    },
+    {
+      "offset_ns": 26000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 382251969,
+      "copy_only": 611352587,
+      "both": 0,
+      "neither": 6395444
+    },
+    {
+      "offset_ns": 27000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 384256216,
+      "copy_only": 608845187,
+      "both": 0,
+      "neither": 6898597
+    },
+    {
+      "offset_ns": 28000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 384510495,
+      "copy_only": 608013802,
+      "both": 0,
+      "neither": 7475703
+    },
+    {
+      "offset_ns": 29000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 486443459,
+      "copy_only": 506140252,
+      "both": 0,
+      "neither": 7416289
+    },
+    {
+      "offset_ns": 30000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 531537593,
+      "copy_only": 438689630,
+      "both": 0,
+      "neither": 29772777
+    },
+    {
+      "offset_ns": 31000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 383812693,
+      "copy_only": 605380712,
+      "both": 0,
+      "neither": 10806595
+    },
+    {
+      "offset_ns": 32000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 367493139,
+      "copy_only": 622936170,
+      "both": 0,
+      "neither": 9570691
+    },
+    {
+      "offset_ns": 33000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 323555171,
+      "copy_only": 666786463,
+      "both": 0,
+      "neither": 9658366
+    },
+    {
+      "offset_ns": 34000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 435195082,
+      "copy_only": 556087784,
+      "both": 0,
+      "neither": 8717134
+    },
+    {
+      "offset_ns": 35000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 411544330,
+      "copy_only": 580168962,
+      "both": 0,
+      "neither": 8286708
+    },
+    {
+      "offset_ns": 36000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 334663252,
+      "copy_only": 658888982,
+      "both": 0,
+      "neither": 6447766
+    },
+    {
+      "offset_ns": 37000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 387744532,
+      "copy_only": 605288663,
+      "both": 0,
+      "neither": 6966805
+    },
+    {
+      "offset_ns": 38000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 473702174,
+      "copy_only": 518858756,
+      "both": 0,
+      "neither": 7439070
+    },
+    {
+      "offset_ns": 39000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 615956244,
+      "copy_only": 374701100,
+      "both": 0,
+      "neither": 9342656
+    },
+    {
+      "offset_ns": 40000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 348550589,
+      "copy_only": 609801580,
+      "both": 0,
+      "neither": 41647831
+    },
+    {
+      "offset_ns": 41000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 403245964,
+      "copy_only": 586323536,
+      "both": 0,
+      "neither": 10430500
+    },
+    {
+      "offset_ns": 42000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 357076119,
+      "copy_only": 633473702,
+      "both": 0,
+      "neither": 9450179
+    },
+    {
+      "offset_ns": 43000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 327136086,
+      "copy_only": 663042533,
+      "both": 0,
+      "neither": 9821381
+    },
+    {
+      "offset_ns": 44000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 503864578,
+      "copy_only": 487617830,
+      "both": 0,
+      "neither": 8517592
+    },
+    {
+      "offset_ns": 45000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 393082548,
+      "copy_only": 599589944,
+      "both": 0,
+      "neither": 7327508
+    },
+    {
+      "offset_ns": 46000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 355620204,
+      "copy_only": 636907553,
+      "both": 0,
+      "neither": 7472243
+    },
+    {
+      "offset_ns": 47000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 414146178,
+      "copy_only": 578520354,
+      "both": 0,
+      "neither": 7333468
+    },
+    {
+      "offset_ns": 48000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 489889024,
+      "copy_only": 502718086,
+      "both": 0,
+      "neither": 7392890
+    },
+    {
+      "offset_ns": 49000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 534437394,
+      "copy_only": 433233367,
+      "both": 0,
+      "neither": 32329239
+    },
+    {
+      "offset_ns": 50000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 384649424,
+      "copy_only": 605025375,
+      "both": 0,
+      "neither": 10325201
+    },
+    {
+      "offset_ns": 51000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 374916632,
+      "copy_only": 615355784,
+      "both": 0,
+      "neither": 9727584
+    },
+    {
+      "offset_ns": 52000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 324252734,
+      "copy_only": 665248341,
+      "both": 0,
+      "neither": 10498925
+    },
+    {
+      "offset_ns": 53000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 432975270,
+      "copy_only": 558166829,
+      "both": 0,
+      "neither": 8857901
+    },
+    {
+      "offset_ns": 54000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 420252554,
+      "copy_only": 571649217,
+      "both": 0,
+      "neither": 8098229
+    },
+    {
+      "offset_ns": 55000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 325391162,
+      "copy_only": 668183720,
+      "both": 0,
+      "neither": 6425118
+    },
+    {
+      "offset_ns": 56000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 388663605,
+      "copy_only": 604366870,
+      "both": 0,
+      "neither": 6969525
+    },
+    {
+      "offset_ns": 57000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 484730297,
+      "copy_only": 508196078,
+      "both": 0,
+      "neither": 7073625
+    },
+    {
+      "offset_ns": 58000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 607086820,
+      "copy_only": 360712238,
+      "both": 0,
+      "neither": 32200942
+    },
+    {
+      "offset_ns": 59000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 394740575,
+      "copy_only": 593571841,
+      "both": 0,
+      "neither": 11687584
+    },
+    {
+      "offset_ns": 60000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 384863701,
+      "copy_only": 603808160,
+      "both": 0,
+      "neither": 11328139
+    },
+    {
+      "offset_ns": 61000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 340538451,
+      "copy_only": 649120445,
+      "both": 0,
+      "neither": 10341104
+    },
+    {
+      "offset_ns": 62000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 308164867,
+      "copy_only": 682104494,
+      "both": 0,
+      "neither": 9730639
+    },
+    {
+      "offset_ns": 63000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 508272566,
+      "copy_only": 483981600,
+      "both": 0,
+      "neither": 7745834
+    },
+    {
+      "offset_ns": 64000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 382763440,
+      "copy_only": 610342869,
+      "both": 0,
+      "neither": 6893691
+    },
+    {
+      "offset_ns": 65000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 387107654,
+      "copy_only": 606293527,
+      "both": 0,
+      "neither": 6598819
+    },
+    {
+      "offset_ns": 66000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 385034233,
+      "copy_only": 605858327,
+      "both": 0,
+      "neither": 9107440
+    },
+    {
+      "offset_ns": 67000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 493141688,
+      "copy_only": 498907007,
+      "both": 0,
+      "neither": 7951305
+    },
+    {
+      "offset_ns": 68000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 499937478,
+      "copy_only": 460287905,
+      "both": 0,
+      "neither": 39774617
+    },
+    {
+      "offset_ns": 69000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 370075565,
+      "copy_only": 619739757,
+      "both": 0,
+      "neither": 10184678
+    },
+    {
+      "offset_ns": 70000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 339849696,
+      "copy_only": 650397987,
+      "both": 0,
+      "neither": 9752317
+    },
+    {
+      "offset_ns": 71000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 280961043,
+      "copy_only": 709655410,
+      "both": 0,
+      "neither": 9383547
+    },
+    {
+      "offset_ns": 72000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 314869888,
+      "copy_only": 676075160,
+      "both": 0,
+      "neither": 9054952
+    },
+    {
+      "offset_ns": 73000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 415869263,
+      "copy_only": 575572997,
+      "both": 0,
+      "neither": 8557740
+    },
+    {
+      "offset_ns": 74000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 446450948,
+      "copy_only": 546654473,
+      "both": 0,
+      "neither": 6894579
+    },
+    {
+      "offset_ns": 75000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 271311762,
+      "copy_only": 721464162,
+      "both": 0,
+      "neither": 7224076
+    },
+    {
+      "offset_ns": 76000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 390805594,
+      "copy_only": 602951530,
+      "both": 0,
+      "neither": 6242876
+    },
+    {
+      "offset_ns": 77000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 387425095,
+      "copy_only": 605068750,
+      "both": 0,
+      "neither": 7506155
+    },
+    {
+      "offset_ns": 78000000000,
+      "span_ns": 1000000000,
+      "kernel_only": 403846719,
+      "copy_only": 588296154,
+      "both": 0,
+      "neither": 7857127
+    },
+    {
+      "offset_ns": 79000000000,
+      "span_ns": 357126277,
+      "kernel_only": 347040316,
+      "copy_only": 5366598,
+      "both": 0,
+      "neither": 4719363
+    }
+  ],
+  "native_call_counts": [
+    1024
+  ],
+  "native_host_scheduler_submits": [
+    8
+  ],
+  "dropped": 0,
+  "capture_rows": 1400938,
+  "overflow": 0
+}

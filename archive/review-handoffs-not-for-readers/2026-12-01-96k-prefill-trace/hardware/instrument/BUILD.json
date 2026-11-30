@@ -1,0 +1,80 @@
+{
+  "commands": [
+    [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-march=ivybridge",
+      "-fPIC",
+      "-shared",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pthread",
+      "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+      "-I/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/include",
+      "-I/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/include",
+      "activity.cpp",
+      "-L/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib",
+      "-Wl,-rpath,/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib",
+      "-Wl,-z,defs",
+      "-lcupti",
+      "-o",
+      "activity.so"
+    ],
+    [
+      "/usr/bin/g++",
+      "-std=c++17",
+      "-O2",
+      "-march=ivybridge",
+      "-fPIC",
+      "-shared",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pthread",
+      "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+      "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/include",
+      "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/src",
+      "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/include",
+      "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/src",
+      "boundary.cpp",
+      "-Wl,-z,defs",
+      "-ldl",
+      "-o",
+      "boundary.so"
+    ],
+    [
+      "/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/bin/nvcc",
+      "-std=c++17",
+      "-O2",
+      "-arch=sm_70",
+      "--allow-unsupported-compiler",
+      "-cudart",
+      "shared",
+      "-I/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/include",
+      "-L/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib",
+      "-Xlinker",
+      "-rpath",
+      "-Xlinker",
+      "/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib",
+      "smoke.cu",
+      "-o",
+      "smoke"
+    ]
+  ],
+  "hashes": {
+    "activity.cpp": "9e20a0f6d1d7161cfbaa658a2f371ea25f7039a1979d0879ea722ff5ca81d536",
+    "activity.so": "e22dfd14af19c7cc753f37831aca478cae1329e80e3d56525dfae15d72e6b414",
+    "boundary.cpp": "05320aeb416bfc1be867db2c0d35f35e61441f7ead04b9404a934671a5f78f17",
+    "boundary.so": "71f6b07f24425755965f55458475bb67fffec7d12cc3540b57119525596063e9",
+    "smoke.cu": "5f9b476f5999dc8e5725e5cfd7ef101cef6b054ecc1bf75ae3aaba8d0da56de5",
+    "smoke": "2b25ae5fab80d0010c437526ef45a083dd640c36415ed458093de3b0383f3892",
+    "build.py": "2c531d7e08953a777216eedab7d271e0ada497ffa37ea572a11d72545de95e92"
+  },
+  "sdk": {
+    "/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib/libcupti.so.2025.2.1": "2fdab19dc3fccdd4b2f5eba137aabefc68e685f6497bb38eea649866c5672a2a",
+    "/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib/libcudart.so.12.9.79": "256e6409e4f06f618e1fb53d4844a6b81cdded1013afa8ade40c22f99eb133b7",
+    "/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/include/cupti_activity.h": "8f1be5852d80b06abbe2e5be103ae897a8c16477146968f04fe7b137007f12e6"
+  }
+}
