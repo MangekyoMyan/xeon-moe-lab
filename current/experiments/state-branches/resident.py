@@ -141,7 +141,6 @@ class ResidentImages:
             or type(point["bytes"]) is not int
             or point["bytes"] <= 0
             or not isinstance(point["tokens"], bytes)
-            or not isinstance(point["tokens"], bytes)
             or len(point["tokens"]) % 4
             or len(point["tokens"]) // 4 > store.native.limit
             or point["compat"] != store.native.compat
