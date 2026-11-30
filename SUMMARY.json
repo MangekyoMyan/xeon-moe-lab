@@ -1,0 +1,279 @@
+{
+  "synthetic": true,
+  "slots": [
+    {
+      "run": "c1-1796033714",
+      "geometry": {
+        "context": 262144,
+        "batch": 1024,
+        "ubatch": 256,
+        "text_only": false
+      },
+      "part": "probe",
+      "success": true,
+      "minimum_sampled_available_GiB": 67.87772369384766,
+      "maximum_sampled_GPU_MiB": 30376.0,
+      "ready_gpu": "29900, 2595, 32768, 150.00, Enabled",
+      "end_gpu": "30376, 2119, 32768, 150.00, Enabled",
+      "rss_peak_bytes": 456437325824,
+      "mlock_bytes": 328066166784
+    },
+    {
+      "run": "c2-1796033835",
+      "geometry": {
+        "context": 524288,
+        "batch": 1024,
+        "ubatch": 256,
+        "text_only": false
+      },
+      "part": "probe",
+      "success": true,
+      "minimum_sampled_available_GiB": 67.58232116699219,
+      "maximum_sampled_GPU_MiB": 31432.0,
+      "ready_gpu": "30956, 1539, 32768, 150.00, Enabled",
+      "end_gpu": "31432, 1063, 32768, 150.00, Enabled",
+      "rss_peak_bytes": 456707477504,
+      "mlock_bytes": 328066166784
+    },
+    {
+      "run": "c3-1796033961",
+      "geometry": {
+        "context": 1048576,
+        "batch": 1024,
+        "ubatch": 256,
+        "text_only": false
+      },
+      "part": "fill",
+      "success": false,
+      "minimum_sampled_available_GiB": 68.55118560791016,
+      "maximum_sampled_GPU_MiB": 23732.0,
+      "reason": [
+        "1.19.909.032 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 5802.00 MiB on device 0: cudaMalloc failed: out of memory",
+        "1.19.909.042 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 6083841152",
+        "1.19.909.057 E graph_reserve: failed to allocate compute buffers",
+        "1.19.918.763 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers"
+      ],
+      "guard": null
+    },
+    {
+      "run": "c4-1796034070",
+      "geometry": {
+        "context": 1048576,
+        "batch": 1024,
+        "ubatch": 256,
+        "text_only": true
+      },
+      "part": "fill",
+      "success": false,
+      "minimum_sampled_available_GiB": 68.6089973449707,
+      "maximum_sampled_GPU_MiB": 23732.0,
+      "reason": [
+        "1.19.724.049 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 5802.00 MiB on device 0: cudaMalloc failed: out of memory",
+        "1.19.724.060 E ggml_gallocr_reserve_n_impl: failed to allocate CUDA0 buffer of size 6083841152",
+        "1.19.724.061 E graph_reserve: failed to allocate compute buffers",
+        "1.19.734.892 E llama_init_from_model: failed to initialize the context: failed to allocate compute pp buffers"
+      ],
+      "guard": null
+    },
+    {
+      "run": "c5-1796034180",
+      "geometry": {
+        "context": 1048576,
+        "batch": 1024,
+        "ubatch": 128,
+        "text_only": true
+      },
+      "part": "fill",
+      "success": true,
+      "minimum_sampled_available_GiB": 67.2979736328125,
+      "maximum_sampled_GPU_MiB": 31956.0,
+      "ready_gpu": "31502, 993, 32768, 150.00, Enabled",
+      "end_gpu": "31956, 539, 32768, 150.00, Enabled",
+      "rss_peak_bytes": 457000861696,
+      "mlock_bytes": 328066166784
+    },
+    {
+      "run": "c6-1796036130",
+      "geometry": {
+        "context": 1048576,
+        "batch": 1024,
+        "ubatch": 128,
+        "text_only": true
+      },
+      "part": "return",
+      "success": true,
+      "minimum_sampled_available_GiB": 67.47075653076172,
+      "maximum_sampled_GPU_MiB": 31536.0,
+      "ready_gpu": "31502, 993, 32768, 150.00, Enabled",
+      "end_gpu": "31536, 959, 32768, 150.00, Enabled",
+      "rss_peak_bytes": 456809177088,
+      "mlock_bytes": 328066166784
+    }
+  ],
+  "stages": [
+    {
+      "context": 262144,
+      "ubatch": 256,
+      "text_only": false,
+      "goal": 257,
+      "reused": 0,
+      "new": 257,
+      "wall_seconds": 10.104985441,
+      "prefill_tokens_per_second": 25.80639978631899,
+      "body": "OK",
+      "mark_seconds": 0.7278428,
+      "image_bytes": 11390340,
+      "pages": 2781,
+      "sha": "55563da90fac1cb1210963ff3e2174b9ebcef48232f9e00a81b19edcbbd73654",
+      "progress": {
+        "prompt_progress": 2
+      },
+      "largest_interevent_seconds": 9.956527391
+    },
+    {
+      "context": 524288,
+      "ubatch": 256,
+      "text_only": false,
+      "goal": 257,
+      "reused": 0,
+      "new": 257,
+      "wall_seconds": 10.286863037,
+      "prefill_tokens_per_second": 25.37650287894944,
+      "body": "OK",
+      "mark_seconds": 0.750504374,
+      "image_bytes": 11390340,
+      "pages": 2781,
+      "sha": "b83277cfe7029c5d50039e950ca7936b28660baf2e7cbd5936bb367f62ba3ad4",
+      "progress": {
+        "prompt_progress": 2
+      },
+      "largest_interevent_seconds": 10.125180291
+    },
+    {
+      "context": 1048576,
+      "ubatch": 128,
+      "text_only": true,
+      "goal": 257,
+      "reused": 0,
+      "new": 257,
+      "wall_seconds": 14.30398753,
+      "prefill_tokens_per_second": 18.122821250806098,
+      "body": "OK",
+      "mark_seconds": 0.7375684619999999,
+      "image_bytes": 11349356,
+      "pages": 2771,
+      "sha": "906779f8a1133594495fed2bc5811d80b3155da28b7db9baee68e3b24558c9c0",
+      "progress": {
+        "prompt_progress": 2
+      },
+      "largest_interevent_seconds": 14.178857242
+    },
+    {
+      "context": 1048576,
+      "ubatch": 128,
+      "text_only": true,
+      "goal": 8192,
+      "reused": 257,
+      "new": 7935,
+      "wall_seconds": 418.950813194,
+      "prefill_tokens_per_second": 18.953046513174236,
+      "body": "OK",
+      "mark_seconds": 1.0349692179999999,
+      "image_bytes": 36965456,
+      "pages": 9025,
+      "sha": "2baa23a05271d6a1ef0dcf44b1808a26c1d8c681dede58a7f2a298af6da3d77b",
+      "progress": {
+        "prompt_progress": 9,
+        "native_heartbeat": 8
+      },
+      "largest_interevent_seconds": 30.002386115
+    },
+    {
+      "context": 1048576,
+      "ubatch": 128,
+      "text_only": true,
+      "goal": 32768,
+      "reused": 8192,
+      "new": 24576,
+      "wall_seconds": 1391.138755015,
+      "prefill_tokens_per_second": 17.670127942942695,
+      "body": "OK",
+      "mark_seconds": 2.650573762,
+      "image_bytes": 116296784,
+      "pages": 28393,
+      "sha": "e5e7967102e53c700c8012e6883a985ca01d0074c4882f6723ab87bfc4a36763",
+      "progress": {
+        "prompt_progress": 23,
+        "native_heartbeat": 27
+      },
+      "largest_interevent_seconds": 30.510674321
+    }
+  ],
+  "selected": {
+    "context": 1048576,
+    "batch": 1024,
+    "ubatch": 128,
+    "text_only": true
+  },
+  "store": "/home/codex/projects/llm-lab/checkpoint-long-context-20261130/store-c1048576-u128-text",
+  "retained": {
+    "name": "prefix-32768",
+    "sha": "e5e7967102e53c700c8012e6883a985ca01d0074c4882f6723ab87bfc4a36763",
+    "sid": "4c366b5af4ac49a78680d02559517fa9",
+    "bytes": 116296784,
+    "position": 32768,
+    "ram_present": true,
+    "restore_alias": ".ram-e5e7967102e53c700c8012e6883a985ca01d0074c4882f6723ab87bfc4a36763.slot",
+    "resident_pages": 28393,
+    "total_pages": 28393,
+    "page_bytes": 4096,
+    "sha256_verified": true
+  },
+  "small_restore": {
+    "position": 3501,
+    "old_replayed": 0,
+    "new": 17,
+    "bytes": 63788604,
+    "full_vocab_rows_bit_equal": 2
+  },
+  "large_restore": {
+    "position": 32768,
+    "old_replayed": 0,
+    "new": 22,
+    "route_ms": 710.235683,
+    "native": {
+      "filename": ".ram-e5e7967102e53c700c8012e6883a985ca01d0074c4882f6723ab87bfc4a36763.slot",
+      "n_read": 116296784,
+      "n_restored": 32768,
+      "timings": {
+        "restore_ms": 207.88
+      }
+    },
+    "next_text": "OK",
+    "same_body": true,
+    "full_vocab_rows_bit_equal": 2
+  },
+  "original_review_extrapolation": {
+    "measured_image_sizes_matched": 29,
+    "history": 1000000,
+    "context": 1048576,
+    "bytes": 3280489296,
+    "warm_restore_extrapolated_seconds": 17.62910413075994,
+    "warm_save_extrapolated_seconds": 69.42181593404737,
+    "grid_bytes": {
+      "1024": {
+        "all": 1627188779264,
+        "last_16384": 55287165264
+      },
+      "4096": {
+        "all": 408009620544,
+        "last_16384": 16260930960
+      },
+      "8192": {
+        "all": 204811345440,
+        "last_16384": 9756558576
+      }
+    }
+  },
+  "full_million_input_measured": false
+}
