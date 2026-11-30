@@ -1,0 +1,83 @@
+diff --git a/current/experiments/state-branches/README.md b/current/experiments/state-branches/README.md
+index 8171180..9fd355c 100644
+--- a/current/experiments/state-branches/README.md
++++ b/current/experiments/state-branches/README.md
+@@ -26,6 +26,8 @@ cd /home/codex/projects/llm-lab/checkpoint-long-context-20261130
+ ./branch --progress turn --text '台帳の続きを確認します。'
+ ```
+ 
++既存のディスク画像をすべて残したい場合は、保存時に `mark 台帳 --resident --keep-existing-images` を指定できます。新しい画像の実サイズが判明した時点で容量を確認し、既存画像の退避が必要なら保存を取り消します。名前付きの保存点と、pinを付けていない既存画像の両方が対象です。
++
+ 既に保存した名前には `./branch ram keep 台帳` を使えます。同じSHAの画像を複数の名前から参照する場合、RAMの実ファイルは1個です。通常の復元ではRAM上のSHAとID列を確かめてからネイティブスロットに読み込みます。復元receiptの `restore_tier`、`from_position`、`replayed` で経路と再入力数を確認できます。
+ 
+ この実機ではスワップ無効の `/dev/shm` を使います。CLIの終了、推論プロセスの再起動、通常APIへの復帰の間も保持が続きます。電源断やOS再起動後は、同じ構成の専用CLIの起動時にディスクの控えからRAMへ再配置します。RAMの空きが足りないときは64 GiBのホスト予約を守り、既存の保持点を残します。明示的にRAMを空ける際は `./branch ram release 台帳` を実行してください。ディスク上の名前付き保存とpinは引き続き利用できます。
+@@ -42,7 +44,7 @@ cd /home/codex/projects/llm-lab/checkpoint-long-context-20261130
+ sudo ./branch open --context-tokens 1048576 --ubatch-tokens 128 --text-only
+ ```
+ 
+-`--context-tokens` は入力と出力の合計枠です。このエンジンで正確に確保できる枠は256の倍数です。 2026年11月30日のx9ramでは、65,536トークンまで実際に処理した合成台帳を `prefix-65536` としてディスクとRAMに保持しました。上のオプションで開くと `continue-65536` から続けられます。1,048,576の枠に1,000,000の入力を置く計算では、生成に使える上限は48,576です。previewのJSONにスロット設定と想定履歴後の残り位置を表示します。`--text-only` は専用プロセスから画像プロジェクターを外します。既定は131,072トークン、batch/ubatch 1,024で、従来の既定ストアをそのまま開けます。大きさやバッチが異なる実験では専用のカタログと画像を使います。再開時は保存時と同じオプションを指定してください。
++`--context-tokens` は入力と出力の合計枠です。このエンジンで正確に確保できる枠は256の倍数です。2026年12月1日のx9ramでは、前回の65,536を再利用して98,304トークンまで処理した合成台帳を `prefix-98304` としてディスクとホストRAMに保持しました。上のオプションで開くと `continue-dec01` から続けられます。以前の `prefix-65536` と枝 `continue-65536` も利用できます。1,048,576の枠に1,000,000の入力を置く計算では、生成に使える上限は48,576です。previewのJSONにスロット設定と想定履歴後の残り位置を表示します。`--text-only` は専用プロセスから画像プロジェクターを外します。既定は131,072トークン、batch/ubatch 1,024で、従来の既定ストアをそのまま開けます。大きさやバッチが異なる実験では専用のカタログと画像を使います。再開時は保存時と同じオプションを指定してください。
+ 
+ 専用モデル停止中の `ram status` は作業ディレクトリ内のカタログを読みます。特定の構成だけを確認するには `./branch ram status --offline-catalog "$PWD/store-c1048576-u128-text" --verify` を使用します。長く伸ばすときは、画像1個の正確なバイト数、保持済みpinの合計、ディスクの上限とRAMの余裕を確認してください。ディスクの画像上限は `./branch budget バイト数` で変更できます。[32Kまでの確保・復元結果](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-kv/RESULTS_JA.md)・[同じ32K画像の媒体比較と65Kへの伸長](../../../archive/review-handoffs-not-for-readers/2026-11-30-resident-restore/RESULTS_JA.md)
+ 
+diff --git a/current/experiments/state-branches/branchctl.py b/current/experiments/state-branches/branchctl.py
+index 030c5c7..6cf8512 100644
+--- a/current/experiments/state-branches/branchctl.py
++++ b/current/experiments/state-branches/branchctl.py
+@@ -393,6 +393,11 @@ def cli():
+         if key in ("mark", "fork"):
+             c.add_argument("--pin", action="store_true")
+         if key == "mark":
++            c.add_argument(
++                "--keep-existing-images",
++                action="store_true",
++                help="refuse this save if it would evict an existing image",
++            )
+             c.add_argument(
+                 "--resident", action="store_true", help="retain and pin the full state in host RAM"
+             )
+diff --git a/current/experiments/state-branches/manager.py b/current/experiments/state-branches/manager.py
+index 942a7e4..f8ba736 100644
+--- a/current/experiments/state-branches/manager.py
++++ b/current/experiments/state-branches/manager.py
+@@ -282,7 +282,12 @@ class Manager:
+             elif op == "ram-keep":
+                 raise Error("mark_missing", "a named full checkpoint is required")
+             else:
+-                point = store.save_active()
++                keep = ()
++                if request.get("keep_existing_images"):
++                    keep = tuple(
++                        row[0] for row in store.db.execute("SELECT sha FROM blobs WHERE resident=1")
++                    )
++                point = store.save_active(keep)
+             try:
+                 disk_ready = time.monotonic_ns()
+                 ram = (
+diff --git a/current/experiments/state-branches/test_branches.py b/current/experiments/state-branches/test_branches.py
+index 80afde1..7f3af4a 100644
+--- a/current/experiments/state-branches/test_branches.py
++++ b/current/experiments/state-branches/test_branches.py
+@@ -83,6 +83,22 @@ class BranchTests(unittest.TestCase):
+             self.do(op, **args)
+         self.assertEqual(caught.exception.code, code)
+ 
++    def test_preserving_existing_images_refuses_oversize_before_eviction(self):
++        self.do("turn", text="first")
++        old = self.do("mark", name="first")["snapshot"]
++        old_file = self.n.images / (old["image_sha256"] + ".slot")
++        self.do("budget", bytes=old["image_bytes"] + 8)
++        self.do("turn", text="next")
++        self.error("budget", "mark", name="next", keep_existing_images=True)
++        self.assertEqual(digest(old_file), old["image_sha256"])
++        self.assertEqual(self.s.listing()["resident_images"], 1)
++        self.assertEqual(self.s.listing()["marks"][0]["pin"], 0)
++        self.assertIsNone(self.s.branch()["head"])
++        self.assertFalse(list(self.n.images.glob(".writing-*.slot")))
++        self.do("budget", bytes=4096)
++        self.do("mark", name="next", keep_existing_images=True)
++        self.assertEqual(self.s.listing()["resident_images"], 2)
++
+     def test_reference_lifetime_and_dirty_pinned_rotation(self):
+         self.do("turn", text="P")
+         parent = self.do("mark", name="P", pin=True)["snapshot"]
