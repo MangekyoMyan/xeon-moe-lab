@@ -26,7 +26,7 @@ def make():
         gb=lambda k:middle(gpu[k],0) if med(gpu[k]) is None else f(med(gpu[k])/1e6)
         h.append(f"| {b['start']:,}–{b['end']:,} | {b['native_tps']:.2f} | {b['receive_tps']:.2f} | {middle(gpu['gpu_util'],0)} / {middle(gpu['memory_util'],0)} | {middle(gpu['power_W'],1)} | {gb('pcie_rx_KB_s')} / {gb('pcie_tx_KB_s')} | {f(cpu['cores'] if cpu else None,1)} | {middle(dr.get('read'))} / {middle(dr.get('write'))} |")
     h.extend(["","¹ NVIDIAのGPU使用率とメモリ活動率。表のハードウェア値は各区間内の標本中央値。CPUはプロセスのuser＋system時間を観測秒数で割った。初期4区間は前回の記録で、CPU時間とIMC帯域は欠測。² nvidia-smiのKB/s欄を100万で割った表示値。IMCはホスト全体のCAS計数で、両ソケットを合算した。最初と最後の8秒は各区間から除いた。前回の進捗と壁時計は保存イベントの時刻で対応を推定し、今回は各進捗で両時計を同時記録した。各区間は一つの要求内の連続観測である。","",
-       "経過とともに入力速度がどう変わったかはこの表から読める。GPUの活動率、PCIeの標本、CPU時間は処理が重なる区間を含む。各要素を個別に取り除いた対照実験はしていない。クロック、スロットリング理由、RSS・HWM、帯域の有効標本数は集計JSONを参照。[計測値](SUMMARY.json)","",
+       "経過とともに入力速度がどう変わったかはこの表から読める。GPUの活動率、PCIeの標本、CPU時間は処理が重なる区間を含む。各要素を個別に取り除いた対照実験はしていない。クロック、スロットリング理由、RSS、帯域の有効標本数は集計JSONにある。プロセスの最大常駐量は各採取時点の `status.VmHWM`（バイト）で確認できる。[区間集計](SUMMARY.json)・[プロセスの生記録](evidence/proc.jsonl)","",
        "## 保存と再開","",
        f"今回1枚のサイズは {g['bytes']:,} B（{g['bytes']/2**20:.2f} MiB）。形式から計算したサイズに一致した。新画像の{g['ram_pages']:,}ページすべてがRAMに常駐している。保存要求全体{g['mark_ms']/1000:.3f}秒、ディスク保存・検索{g['mark_phases']['disk_save_or_lookup']/1000:.3f}秒、RAMへの保持{g['mark_phases']['ram_retain']/1000:.3f}秒。対象カタログの全ディスク画像は{g['disk_before']/2**20:.2f}→{g['disk_after']/2**20:.2f} MiB。予算は{g['budget']/2**20:.0f} MiB。全カタログのRAM保持は{final['ram_before']/2**20:.2f}→{final['ram_after']/2**20:.2f} MiB、合計{final['marks']}保存点。元の7つと開始時のディスク画像{final['all_initial_disk_blobs_retained']}個、元の枝のhead・base・全入力IDを最後に照合した。",""])
     if pos==98304:
@@ -75,7 +75,7 @@ def make():
                   "| 編集 | 共通prefix | 復元元 | 旧ID再処理 | 新ID | 共通prefix復帰 秒 | 最初の本文 秒 | 要求全体 秒 |","|---|---:|---:|---:|---:|---:|---:|---:|"])
         for k,b in x["edits"].items():
             h.append(f"| {'保存点の直後' if k=='edit-at' else '保存点より少し先'} | {b['common']:,} | {b['restored']:,} | {b['old_replayed']} | {b['new_tokens']} | {b['old_prefix_ready_ms']/1000:.3f} | {b['first_text_ms']/1000:.3f} | {b['turn_ms']/1000:.3f} |")
-        h.extend(["","保存位置の1 ID手前と、ちょうど終了する空suffixは、候補の距離を事前計算した。長い再prefillを伴う2件は未実行。対象の全ID、ルート、保存・各時計の受領記録を収録した。[編集前の計算](evidence/edit-plans.json)",""])
+        h.extend(["","保存位置の1 ID手前と、ちょうど終了する空suffixは、候補の距離を事前計算した。長い再prefillを伴う2件は未実行。初版の編集個票には入力全体のSHA-256、件数、復元元、各時計を記録した。12月1日の追補で、共通の65,536 IDを1回と、旧末尾・2種類の変更後の生IDを追加した。同じテンプレートとトークナイザーで再構成した3入力のSHA-256は、初版の各個票と一致した。公開データから共通位置65,536と65,589を再計算できる。[共通IDバイト列](evidence/base-65536.i32le.gz)・[短い末尾とハッシュ](evidence/edit-ids.json)・[検算コード](verify_edits.py)・[編集前の計算](evidence/edit-plans.json)",""])
     else:h.extend(["時間枠内の実測は未取得。",""])
     h.extend(["## 実機での再開と検算","",
        "通常APIは作業開始時の状態で稼働している。保存点を使う際は専用CLIで開く。","",

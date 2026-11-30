@@ -11,6 +11,8 @@ def main():
         assert sha(p)==record["sha256"] and p.stat().st_size==record["bytes"],name
     code=j(R/"CODE.json")
     for name,h in code["modules"].items():assert sha(R/"source"/name)==h
+    from verify_edits import verify
+    edits=verify(R)
     summary=report()
     assert summary==j(R/"SUMMARY.json")
     a=j(E/"initial-inventory.json");b=j(E/"final-inventory.json")
@@ -24,5 +26,5 @@ def main():
     assert all(x["disk_backup_verified"] and x["ram_image_verified"] and x["resident_pages"]==x["total_pages"] for v in b["catalogs"] for x in v["marks"])
     final=summary["final"];assert max(v["end"] for v in final["windows"])<=final["deadline"]["hard_end_unix"]
     subprocess.run([sys.executable,"-B","-m","unittest","discover","-q"],cwd=R/"source",check=True)
-    print(json.dumps(dict(files=len(manifest),position=summary["growth"]["position"],marks=len(marks(b)),confirmed_QA_rows=summary["growth"].get("qa",{}).get("whole_FP32_rows",0),within_time=True)))
+    print(json.dumps(dict(files=len(manifest),position=summary["growth"]["position"],marks=len(marks(b)),confirmed_QA_rows=summary["growth"].get("qa",{}).get("whole_FP32_rows",0),within_time=True,verified_edit_cases=edits)))
 if __name__=="__main__":main()
