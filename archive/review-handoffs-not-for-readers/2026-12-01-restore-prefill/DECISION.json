@@ -1,0 +1,6 @@
+{
+  "normal_backend": "stdlib hashlib/OpenSSL",
+  "candidate": "same-FD sequential SHA-256 via libgcrypt.so.20",
+  "ja": "同じSHA-256でLibgcryptに替えたときの復元経路の短縮は、32,768で-52.3 ms（0/4組で候補が速い）、65,536で-69.2 ms（0/4組で候補が速い）だった。両サイズで標準の揺れを超える一貫した短縮を確認できず、現行の標準OpenSSLを継続する。",
+  "next_ja": "次にprefillの律速を一つ切り分けるなら、保存点から同じ新規1,024 IDだけを2回実行し、一方でGPUのコピーとカーネルの開始・終了を採取する。転送中に演算が何ms止まるかを比較でき、必要な追加評価は計2,048 IDで済む。"
+}
