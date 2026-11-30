@@ -319,7 +319,23 @@ def show_ram(result, as_json):
                 else ""
             )
             if mark.get("disk_backup_verified") is not None:
-                pages += f"  ディスク控え {mark['disk_backup_status']}"
+                states = {
+                    "verified": "SHA・ID一致",
+                    "missing": "欠落",
+                    "size_mismatch": "サイズ不一致",
+                    "sha_mismatch": "SHA不一致",
+                    "token_mismatch": "ID不一致",
+                    "not_regular": "通常ファイルではありません",
+                    "changed": "検証中に変更",
+                    "unreadable": "読取り失敗",
+                    "metadata_mismatch": "カタログ不一致",
+                }
+                disk_state = (
+                    mark["disk_backup_status"]
+                    if mark.get("metadata_compatible", True)
+                    else "metadata_mismatch"
+                )
+                pages += f"  ディスク控え {states.get(disk_state,disk_state)}"
             position = f"{mark['position']:,}" if mark["position"] is not None else "?"
             size = f"{mark['bytes']/2**20:.2f}" if mark["bytes"] is not None else "?"
             print(f"{where}  {mark['name']}  {position} tokens  {size} MiB  {state}{pages}")

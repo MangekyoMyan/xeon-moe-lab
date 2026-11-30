@@ -92,6 +92,13 @@ class Release(unittest.TestCase):
         self.assertTrue(status["disk_backup_present"] and status["disk_token_ids_verified"])
         self.assertFalse(status["disk_sha256_verified"] or status["disk_backup_verified"])
         self.refused("sha_mismatch")
+        self.disk.chmod(0o600)
+        self.disk.write_bytes(raw)
+        self.disk.chmod(0o400)
+        result = self.do("ram-release", name="first")
+        self.assertTrue(result["disk_backup_verified"])
+        recovered = self.do("recover")
+        self.assertEqual((recovered["restore_tier"], recovered["replayed"]), ("disk", 0))
 
     def test_durable_check_and_transaction_failures_leave_pin(self):
         with patch("native.sync_dir", side_effect=OSError("injected sync failure")):
