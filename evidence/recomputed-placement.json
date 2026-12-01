@@ -1,0 +1,210 @@
+{
+  "commit": "ae43cf8a01f5c2e73383123db227847478604ea4",
+  "trace_sha256": "e1c72a546be7096c1b0c7ea5bed41c4c4fc40196e2cd2b9280a74b11d8b65029",
+  "scope": "Reanalysis of recorded diagnostic data. Buffer IDs denote process-local ggml descriptors. They do not identify a physical GPU allocation generation.",
+  "remaining": "All HtoD excluding the three routed L7 expert projections. The source, consumer, destination and order comparison covers tracked other routed weights only. The all_remaining time delta also includes 279 unattributed transfers per request.",
+  "arms": {
+    "A1": {
+      "L7_three_routed": {
+        "copies": 405,
+        "bytes": 2257850880,
+        "gpu_ns": 231097711
+      },
+      "tracked_other_routed": {
+        "copies": 14520,
+        "bytes": 98745417216,
+        "gpu_ns": 9854136478
+      },
+      "unattributed_remaining": {
+        "copies": 279,
+        "bytes": 20276788,
+        "gpu_ns": 2467783
+      },
+      "all_remaining": {
+        "copies": 14799,
+        "bytes": 98765694004,
+        "gpu_ns": 9856604261
+      }
+    },
+    "U1": {
+      "L7_three_routed": {
+        "copies": 225,
+        "bytes": 1424724480,
+        "gpu_ns": 139562280
+      },
+      "tracked_other_routed": {
+        "copies": 14520,
+        "bytes": 98745417216,
+        "gpu_ns": 10180533725
+      },
+      "unattributed_remaining": {
+        "copies": 279,
+        "bytes": 20276788,
+        "gpu_ns": 2442502
+      },
+      "all_remaining": {
+        "copies": 14799,
+        "bytes": 98765694004,
+        "gpu_ns": 10182976227
+      }
+    },
+    "S1": {
+      "L7_three_routed": {
+        "copies": 405,
+        "bytes": 2257850880,
+        "gpu_ns": 240009477
+      },
+      "tracked_other_routed": {
+        "copies": 14520,
+        "bytes": 98745417216,
+        "gpu_ns": 10064777535
+      },
+      "unattributed_remaining": {
+        "copies": 279,
+        "bytes": 20276788,
+        "gpu_ns": 2398381
+      },
+      "all_remaining": {
+        "copies": 14799,
+        "bytes": 98765694004,
+        "gpu_ns": 10067175916
+      }
+    },
+    "S2": {
+      "L7_three_routed": {
+        "copies": 405,
+        "bytes": 2257850880,
+        "gpu_ns": 240518229
+      },
+      "tracked_other_routed": {
+        "copies": 14520,
+        "bytes": 98745417216,
+        "gpu_ns": 9998885044
+      },
+      "unattributed_remaining": {
+        "copies": 279,
+        "bytes": 20276788,
+        "gpu_ns": 2407726
+      },
+      "all_remaining": {
+        "copies": 14799,
+        "bytes": 98765694004,
+        "gpu_ns": 10001292770
+      }
+    },
+    "U2": {
+      "L7_three_routed": {
+        "copies": 225,
+        "bytes": 1424724480,
+        "gpu_ns": 150027970
+      },
+      "tracked_other_routed": {
+        "copies": 14520,
+        "bytes": 98745417216,
+        "gpu_ns": 10164557678
+      },
+      "unattributed_remaining": {
+        "copies": 279,
+        "bytes": 20276788,
+        "gpu_ns": 2463110
+      },
+      "all_remaining": {
+        "copies": 14799,
+        "bytes": 98765694004,
+        "gpu_ns": 10167020788
+      }
+    },
+    "A2": {
+      "L7_three_routed": {
+        "copies": 405,
+        "bytes": 2257850880,
+        "gpu_ns": 235303854
+      },
+      "tracked_other_routed": {
+        "copies": 14520,
+        "bytes": 98745417216,
+        "gpu_ns": 9872378149
+      },
+      "unattributed_remaining": {
+        "copies": 279,
+        "bytes": 20276788,
+        "gpu_ns": 2403919
+      },
+      "all_remaining": {
+        "copies": 14799,
+        "bytes": 98765694004,
+        "gpu_ns": 9874782068
+      }
+    }
+  },
+  "comparisons": {
+    "S1_to_U1": {
+      "same_source_and_logical_consumer": 14520,
+      "matched_bytes": 98745417216,
+      "same_buffer_descriptor": 14520,
+      "same_stage_relative_offset": 14520,
+      "same_buffer_and_offset": 14520,
+      "same_sequence_index_among_tracked_other_routed": {
+        "host": 14520,
+        "GPU": 14520
+      },
+      "GPU_time_delta_ns_right_minus_left": {
+        "L7_three_routed": -100447197,
+        "tracked_other_routed": 115756190,
+        "unattributed_remaining": 44121,
+        "all_remaining": 115800311
+      }
+    },
+    "S2_to_U2": {
+      "same_source_and_logical_consumer": 14520,
+      "matched_bytes": 98745417216,
+      "same_buffer_descriptor": 14520,
+      "same_stage_relative_offset": 14520,
+      "same_buffer_and_offset": 14520,
+      "same_sequence_index_among_tracked_other_routed": {
+        "host": 14520,
+        "GPU": 14520
+      },
+      "GPU_time_delta_ns_right_minus_left": {
+        "L7_three_routed": -90490259,
+        "tracked_other_routed": 165672634,
+        "unattributed_remaining": 55384,
+        "all_remaining": 165728018
+      }
+    },
+    "A1_to_U1": {
+      "same_source_and_logical_consumer": 14520,
+      "matched_bytes": 98745417216,
+      "same_buffer_descriptor": 14520,
+      "same_stage_relative_offset": 0,
+      "same_buffer_and_offset": 0,
+      "same_sequence_index_among_tracked_other_routed": {
+        "host": 7311,
+        "GPU": 7311
+      },
+      "GPU_time_delta_ns_right_minus_left": {
+        "L7_three_routed": -91535431,
+        "tracked_other_routed": 326397247,
+        "unattributed_remaining": -25281,
+        "all_remaining": 326371966
+      }
+    },
+    "A2_to_U2": {
+      "same_source_and_logical_consumer": 14520,
+      "matched_bytes": 98745417216,
+      "same_buffer_descriptor": 14520,
+      "same_stage_relative_offset": 0,
+      "same_buffer_and_offset": 0,
+      "same_sequence_index_among_tracked_other_routed": {
+        "host": 7311,
+        "GPU": 7311
+      },
+      "GPU_time_delta_ns_right_minus_left": {
+        "L7_three_routed": -85275884,
+        "tracked_other_routed": 292179529,
+        "unattributed_remaining": 59191,
+        "all_remaining": 292238720
+      }
+    }
+  }
+}
