@@ -1,0 +1,24 @@
+{
+  "compile": [
+    "g++",
+    "-std=c++17",
+    "-O2",
+    "-march=ivybridge",
+    "-mtune=ivybridge",
+    "-I/home/codex/projects/llm-lab/pair-meta-retain-20261202/build/src",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/include",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/include",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/src",
+    "/home/codex/projects/llm-lab/pair-meta-retain-20261202/test_loan.cpp",
+    "/home/codex/projects/llm-lab/pair-meta-retain-20261202/build/physical/libllama.so.0.8.0",
+    "/home/codex/projects/llm-lab/pair-meta-retain-20261202/build/physical/libggml-base.so.0.28.0",
+    "/home/codex/projects/llm-lab/exploration-20261112/mx-prepack/release-candidate-a/libggml-cpu.so.0.28.0",
+    "/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin/libggml.so.0.28.0",
+    "-Wl,-rpath-link,/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+    "-o",
+    "/home/codex/projects/llm-lab/pair-meta-retain-20261202/test-loan"
+  ],
+  "bin_sha256": "6ff5957472509eed299136dd666786f4fbac5faeb7d68faaf62794edbadad24e",
+  "source": "c68b21f89c7a64aa3a0060702f827302c69c4343e31838ba887c7095bbf33099",
+  "stdout": "fresh, cold, dirty reuse, growth, isolated owners, reentry, partial and full unwinding, clean retry, log failure, fatal cleanup: pass\n"
+}

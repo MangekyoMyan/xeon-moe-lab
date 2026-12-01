@@ -1,0 +1,152 @@
+--- before/llama-graph.cpp
++++ after/llama-graph.cpp
+@@ -1315,7 +1315,9 @@
+ // llm_graph_result
+ //
+ 
+-llm_graph_result::llm_graph_result(int64_t max_nodes) : max_nodes(max_nodes) {
++llm_graph_result::llm_graph_result(int64_t max_nodes) : llm_graph_result(max_nodes, {}) {}
++llm_graph_result::llm_graph_result(int64_t max_nodes, std::vector<uint8_t> backing) :
++    buf_compute_meta(std::move(backing)), max_nodes(max_nodes) {
+     reset();
+ 
+     const char * LLAMA_GRAPH_RESULT_DEBUG = getenv("LLAMA_GRAPH_RESULT_DEBUG");
+--- before/llama-graph.h
++++ after/llama-graph.h
+@@ -919,6 +919,7 @@
+ class llm_graph_result {
+ public:
+     llm_graph_result(int64_t max_nodes);
++    llm_graph_result(int64_t max_nodes, std::vector<uint8_t> backing);
+ 
+     virtual ~llm_graph_result() = default;
+ 
+--- before/llama-context.cpp
++++ after/llama-context.cpp
+@@ -754,7 +754,11 @@
+     for (auto & res : gf_res_prev) {
+         res.reset();
+     }
+-    gf_res_reserve.reset(new llm_graph_result(max_nodes));
++    if (model.arch==LLM_ARCH_DEEPSEEK41 && std::getenv("X9_PAIR_LAB")) {
++        gf_res_reserve.reset(new pair_meta::Reserve(max_nodes));
++    } else {
++        gf_res_reserve.reset(new llm_graph_result(max_nodes));
++    }
+     gf_res_prev_active = nullptr;
+ 
+     sched_new(std::getenv("X9_PAIR_LAB") ? max_nodes*2 : max_nodes, cparams.pipeline_parallel);
+--- before/pair-loop.inc
++++ after/pair-loop.inc
+@@ -9,16 +9,33 @@
+             try {
+                 const auto start=pair7::ns();
+                 const auto limit=gf_res_reserve->get_max_nodes();
+-                pair7::Group first(limit),second(limit);
++                auto * owner=dynamic_cast<pair_meta::Reserve *>(gf_res_reserve.get());
++                pair7::require(owner!=nullptr,"private metadata owner");
++                pair_meta::Lease lease(owner->bank,lab_control.retain,limit,lab_control.first,lab_control.meta_log,lab_control.measure_meta);
++                pair7::Group first(limit,lease,0),second(limit,lease,1);
+                 pair7::Trial trial(lab_control,first,second);
+-                llm_graph_result combined(limit*2);
++                pair_meta::Result combined(limit*2,lease,2);
++                lease.begin(pair_meta::sync_in);
+                 ggml_backend_sched_synchronize(sched.get());
++                lease.finish(pair_meta::sync_in);
++                lease.begin(pair_meta::reset_in);
+                 ggml_backend_sched_reset(sched.get());
++                lease.finish(pair_meta::reset_in);
+                 gf_res_prev_active=nullptr;
+                 struct Reset {
+                     ggml_backend_sched_t s;
+-                    ~Reset(){ggml_backend_sched_synchronize(s);ggml_backend_sched_reset(s);pair7::active=nullptr;}
+-                } reset{sched.get()};
++                    pair_meta::Lease & lease;
++                    ~Reset(){
++                        lease.begin(pair_meta::sync_out);
++                        ggml_backend_sched_synchronize(s);
++                        lease.finish(pair_meta::sync_out);
++                        lease.begin(pair_meta::reset_out);
++                        ggml_backend_sched_reset(s);
++                        pair7::active=nullptr;
++                        lease.finish(pair_meta::reset_out);
++                        lease.begin(pair_meta::destroy_return);
++                    }
++                } reset{sched.get(),lease};
+                 pair7::require(hparams.n_layer()==40 && hparams.n_swa==128 && hparams.dsv41_cand_src==20 &&
+                     hparams.dsv41_kv_src[7]==2 && hparams.dsv41_topk_src[7]==2 &&
+                     hparams.dsv41_kv_src[8]==8 && hparams.dsv41_topk_src[8]==8,"model ownership at cut");
+@@ -53,6 +70,7 @@
+                 pair7::require(graph_compute(graph,true)==GGML_STATUS_SUCCESS,"pair execution");
+                 ggml_backend_sched_synchronize(sched.get());
+                 const auto done=pair7::ns();
++                lease.begin(pair_meta::output_read);
+                 pair7::require(trial.invoked==std::array<int,3>{1,1,1},"layer 7 projection was bypassed");
+                 for(int g=0;g<2;g++) {
+                     auto & v=*trial.groups[g];
+@@ -71,6 +89,7 @@
+                     }
+                     n_outputs_prev+=v.outputs;
+                 }
++                lease.finish(pair_meta::output_read);
+                 n_tokens_prev+=256;
+                 std::ostringstream receipt;
+                 receipt << "complete " << lab_control.mode << " " << lab_control.first << " " << start << " " << prepared << " "
+@@ -82,7 +101,9 @@
+                     receipt<<" "<<trial.calls[p]<<" "<<trial.copied[p]<<" "
+                            <<(trial.stages[p]-reinterpret_cast<uintptr_t>(ggml_backend_buffer_get_base(t->buffer)));
+                 }
++                lease.receipt(receipt,model.n_tensors());
+                 pair7::record(lab_control.dir,receipt.str());
++                lease.complete=true;
+                 continue;
+             } catch (...) {
+                 return pair_failure::discard(
+--- before/pair-graph.hpp
++++ after/pair-graph.hpp
+@@ -1,3 +1,4 @@
++#include "pair-meta.hpp"
+ #include "pair-failure.hpp"
+ // Private x9ram study. The two original model graphs keep separate, immutable inputs.
+ // Only the three routed layer-7 weights share a scheduler copy across the groups.
+@@ -26,6 +27,8 @@
+     std::string mode = "A";
+     int first = -1;
+     bool diagnostic = false;
++    bool retain = false, measure_meta = false;
++    fs::path meta_log;
+ };
+ Control control() {
+     Control c;
+@@ -37,6 +40,13 @@
+     if (!(in >> c.mode >> c.first >> diag)) return Control{};
+     require(c.mode == "A" || c.mode == "S" || c.mode == "U", "unknown mode");
+     c.diagnostic = diag != 0;
++    int keep=0, measure=0;
++    if (in >> keep >> measure) {
++        require((keep==0 || keep==1) && (measure==0 || measure==1), "invalid metadata policy");
++        c.retain=c.mode=="U" && keep;
++        c.measure_meta=measure;
++        if (measure) c.meta_log=c.dir/"meta-sections.log";
++    }
+     return c;
+ }
+ int64_t ns() {
+@@ -100,7 +110,7 @@
+                  std::string(t->name)=="blk.7.ffn_down_exps.weight");
+ }
+ struct Group {
+-    llm_graph_result result;
++    pair_meta::Result result;
+     std::vector<ggml_backend_buffer_ptr> inputs;
+     std::array<int,6> cut{};
+     std::array<tensor *,3> projection{};
+@@ -108,7 +118,7 @@
+     tensor * joined=nullptr;
+     int outputs=0;
+     size_t input_bytes=0;
+-    explicit Group(int max_nodes): result(max_nodes) {}
++    Group(int max_nodes, pair_meta::Lease & lease, int index): result(max_nodes,lease,index) {}
+     void prepare(ggml_backend_t cpu,const llama_ubatch & u,bool diagnostic) {
+         // Use the real input writers WHILE their host SWA cells and compressor cursor still describe this group.
+         // Keep inactive/unreachable inputs unallocated, as in the ordinary allocator.

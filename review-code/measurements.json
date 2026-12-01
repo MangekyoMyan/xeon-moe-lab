@@ -1,0 +1,2579 @@
+{
+  "commit": "77045d4304947a49ac0fcc62ed68e8dbbc169a54",
+  "source_and_providers": {
+    "candidate_libllama_sha256": "ec408f2d981989869cf32b594b000838a1ca1528deff55ef99d5c08f16fd60d9",
+    "candidate_ggml_base_sha256": "9b8add773d2361fab910a0960b8157c3d9edfcd8caa504056b29f0aa74f09e70",
+    "source_reset_sha256": "1312e0db2a682a4c4e5863ad023deef17da9602c0310fea5f661fda6364e2159",
+    "provider_observation": "separate unscored run for each executable",
+    "binaries_in_public_input": []
+  },
+  "inventory": {
+    "loaded_descriptors": 1043,
+    "devices": 0,
+    "weight_payload_allocated": false,
+    "ubatch": 128,
+    "backend_samplers": 0,
+    "training": false,
+    "limit": 33376
+  },
+  "limits": [
+    33376,
+    33376,
+    66752
+  ],
+  "slot_byte_capacities": [
+    14406128,
+    14406128,
+    28811440
+  ],
+  "aggregate_bytes": 57623696,
+  "aggregate_MiB": 54.95423889160156,
+  "studies": {
+    "interleaved_provider": {
+      "launch_modes": [
+        "fresh",
+        "reset",
+        "reset",
+        "fresh",
+        "reset",
+        "fresh",
+        "fresh",
+        "reset"
+      ],
+      "processes_per_arm": 4,
+      "repetitions_per_process": 12,
+      "arms": {
+        "fresh": {
+          "first_construct": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 55166097.0,
+              "range": [
+                54792770,
+                58536535
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 55144213.5,
+              "range": [
+                54771735,
+                58495954
+              ]
+            },
+            "minor_fault_distribution": {
+              "14121": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 1,
+                "wall_ns": {
+                  "median": 58536535,
+                  "range": [
+                    58536535,
+                    58536535
+                  ]
+                },
+                "cpu_median_ns": 58495954,
+                "minor_median": 14121
+              },
+              {
+                "block": 3,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55173636,
+                  "range": [
+                    55173636,
+                    55173636
+                  ]
+                },
+                "cpu_median_ns": 55163524,
+                "minor_median": 14121
+              },
+              {
+                "block": 5,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55158558,
+                  "range": [
+                    55158558,
+                    55158558
+                  ]
+                },
+                "cpu_median_ns": 55124903,
+                "minor_median": 14121
+              },
+              {
+                "block": 6,
+                "n": 1,
+                "wall_ns": {
+                  "median": 54792770,
+                  "range": [
+                    54792770,
+                    54792770
+                  ]
+                },
+                "cpu_median_ns": 54771735,
+                "minor_median": 14121
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 55166097.0,
+              "range": [
+                54792770,
+                58536535
+              ]
+            }
+          },
+          "later_construct": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 52827861.5,
+              "range": [
+                52245256,
+                60342156
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 52829275.5,
+              "range": [
+                52246703,
+                60343867
+              ]
+            },
+            "minor_fault_distribution": {
+              "14036": 40,
+              "14068": 4
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 60071726,
+                  "range": [
+                    52508557,
+                    60342156
+                  ]
+                },
+                "cpu_median_ns": 60064010,
+                "minor_median": 14036
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52445204,
+                  "range": [
+                    52245256,
+                    53050916
+                  ]
+                },
+                "cpu_median_ns": 52446615,
+                "minor_median": 14036
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52584771,
+                  "range": [
+                    52350105,
+                    52830966
+                  ]
+                },
+                "cpu_median_ns": 52539401,
+                "minor_median": 14036
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 53885429,
+                  "range": [
+                    53066000,
+                    54510010
+                  ]
+                },
+                "cpu_median_ns": 53887093,
+                "minor_median": 14036
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 53235100.0,
+              "range": [
+                52445204,
+                60071726
+              ]
+            }
+          },
+          "destroy": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 2380075.0,
+              "range": [
+                2256319,
+                3027534
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 2380396.5,
+              "range": [
+                2256589,
+                3027910
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2945911,
+                  "range": [
+                    2303873,
+                    3027534
+                  ]
+                },
+                "cpu_median_ns": 2946218,
+                "minor_median": 0
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2320456,
+                  "range": [
+                    2267405,
+                    2384378
+                  ]
+                },
+                "cpu_median_ns": 2320732,
+                "minor_median": 0
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2313131,
+                  "range": [
+                    2256319,
+                    2397390
+                  ]
+                },
+                "cpu_median_ns": 2313419,
+                "minor_median": 0
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2450373,
+                  "range": [
+                    2379246,
+                    2685555
+                  ]
+                },
+                "cpu_median_ns": 2450642,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 2385414.5,
+              "range": [
+                2313131,
+                2945911
+              ]
+            }
+          },
+          "same_repetition_construct_plus_destroy_wall_ns": {
+            "median": 55198061.5,
+            "range": [
+              54565712,
+              63282285
+            ]
+          }
+        },
+        "reset": {
+          "first_construct": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 55109575.0,
+              "range": [
+                55033642,
+                56607087
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 55078674.0,
+              "range": [
+                54928925,
+                56375352
+              ]
+            },
+            "minor_fault_distribution": {
+              "14121": 3,
+              "14122": 1
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 1,
+                "wall_ns": {
+                  "median": 56607087,
+                  "range": [
+                    56607087,
+                    56607087
+                  ]
+                },
+                "cpu_median_ns": 56375352,
+                "minor_median": 14121
+              },
+              {
+                "block": 2,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55170362,
+                  "range": [
+                    55170362,
+                    55170362
+                  ]
+                },
+                "cpu_median_ns": 55108394,
+                "minor_median": 14122
+              },
+              {
+                "block": 4,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55033642,
+                  "range": [
+                    55033642,
+                    55033642
+                  ]
+                },
+                "cpu_median_ns": 54928925,
+                "minor_median": 14121
+              },
+              {
+                "block": 7,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55048788,
+                  "range": [
+                    55048788,
+                    55048788
+                  ]
+                },
+                "cpu_median_ns": 55048954,
+                "minor_median": 14121
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 55109575.0,
+              "range": [
+                55033642,
+                56607087
+              ]
+            }
+          },
+          "later_reset": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 16462.5,
+              "range": [
+                15886,
+                23659
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 16520.0,
+              "range": [
+                15929,
+                23725
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16043,
+                  "range": [
+                    15886,
+                    23659
+                  ]
+                },
+                "cpu_median_ns": 16085,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16153,
+                  "range": [
+                    15998,
+                    21822
+                  ]
+                },
+                "cpu_median_ns": 16205,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16538,
+                  "range": [
+                    16487,
+                    22725
+                  ]
+                },
+                "cpu_median_ns": 16582,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16551,
+                  "range": [
+                    16272,
+                    21943
+                  ]
+                },
+                "cpu_median_ns": 16620,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 16345.5,
+              "range": [
+                16043,
+                16551
+              ]
+            }
+          },
+          "destroy": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 2472063.5,
+              "range": [
+                2448608,
+                2501792
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 2472920.0,
+              "range": [
+                2449354,
+                2502633
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2460879,
+                  "range": [
+                    2460879,
+                    2460879
+                  ]
+                },
+                "cpu_median_ns": 2461748,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2448608,
+                  "range": [
+                    2448608,
+                    2448608
+                  ]
+                },
+                "cpu_median_ns": 2449354,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2483248,
+                  "range": [
+                    2483248,
+                    2483248
+                  ]
+                },
+                "cpu_median_ns": 2484092,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2501792,
+                  "range": [
+                    2501792,
+                    2501792
+                  ]
+                },
+                "cpu_median_ns": 2502633,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 2472063.5,
+              "range": [
+                2448608,
+                2501792
+              ]
+            }
+          }
+        }
+      }
+    },
+    "interleaved_instrumented": {
+      "launch_modes": [
+        "fresh",
+        "reset",
+        "reset",
+        "fresh",
+        "reset",
+        "fresh",
+        "fresh",
+        "reset"
+      ],
+      "processes_per_arm": 4,
+      "repetitions_per_process": 12,
+      "arms": {
+        "fresh": {
+          "first_construct": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 55163262.5,
+              "range": [
+                54829745,
+                55457674
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 55162507.5,
+              "range": [
+                54828920,
+                55346198
+              ]
+            },
+            "minor_fault_distribution": {
+              "14120": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55457674,
+                  "range": [
+                    55457674,
+                    55457674
+                  ]
+                },
+                "cpu_median_ns": 55346198,
+                "minor_median": 14120
+              },
+              {
+                "block": 3,
+                "n": 1,
+                "wall_ns": {
+                  "median": 54829745,
+                  "range": [
+                    54829745,
+                    54829745
+                  ]
+                },
+                "cpu_median_ns": 54828920,
+                "minor_median": 14120
+              },
+              {
+                "block": 5,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55205752,
+                  "range": [
+                    55205752,
+                    55205752
+                  ]
+                },
+                "cpu_median_ns": 55204967,
+                "minor_median": 14120
+              },
+              {
+                "block": 6,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55120773,
+                  "range": [
+                    55120773,
+                    55120773
+                  ]
+                },
+                "cpu_median_ns": 55120048,
+                "minor_median": 14120
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 55163262.5,
+              "range": [
+                54829745,
+                55457674
+              ]
+            }
+          },
+          "later_construct": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 52619919.5,
+              "range": [
+                50518278,
+                54589471
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 52607792.0,
+              "range": [
+                50457589,
+                54590070
+              ]
+            },
+            "minor_fault_distribution": {
+              "14036": 40,
+              "14068": 4
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52528118,
+                  "range": [
+                    52373525,
+                    52599664
+                  ]
+                },
+                "cpu_median_ns": 52505626,
+                "minor_median": 14036
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52640175,
+                  "range": [
+                    50518278,
+                    54589471
+                  ]
+                },
+                "cpu_median_ns": 52617628,
+                "minor_median": 14036
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52792449,
+                  "range": [
+                    51928663,
+                    52916093
+                  ]
+                },
+                "cpu_median_ns": 52760943,
+                "minor_median": 14036
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52645225,
+                  "range": [
+                    51562978,
+                    53942040
+                  ]
+                },
+                "cpu_median_ns": 52620937,
+                "minor_median": 14036
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 52642700.0,
+              "range": [
+                52528118,
+                52792449
+              ]
+            }
+          },
+          "destroy": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 2373038.0,
+              "range": [
+                2299771,
+                2483233
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 2368888.5,
+              "range": [
+                2300058,
+                2452072
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2364038,
+                  "range": [
+                    2299771,
+                    2483233
+                  ]
+                },
+                "cpu_median_ns": 2361071,
+                "minor_median": 0
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2367748,
+                  "range": [
+                    2306075,
+                    2448828
+                  ]
+                },
+                "cpu_median_ns": 2368038,
+                "minor_median": 0
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2355257,
+                  "range": [
+                    2317491,
+                    2451785
+                  ]
+                },
+                "cpu_median_ns": 2345708,
+                "minor_median": 0
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 2381418,
+                  "range": [
+                    2337469,
+                    2438976
+                  ]
+                },
+                "cpu_median_ns": 2381702,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 2365893.0,
+              "range": [
+                2355257,
+                2381418
+              ]
+            }
+          },
+          "same_repetition_construct_plus_destroy_wall_ns": {
+            "median": 54996499.0,
+            "range": [
+              52939421,
+              57017345
+            ]
+          },
+          "later_logical_state": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 18407.5,
+              "range": [
+                18093,
+                34149
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 18510.5,
+              "range": [
+                18188,
+                34242
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 18479,
+                  "range": [
+                    18222,
+                    18553
+                  ]
+                },
+                "cpu_median_ns": 18560,
+                "minor_median": 0
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 18405,
+                  "range": [
+                    18101,
+                    34149
+                  ]
+                },
+                "cpu_median_ns": 18535,
+                "minor_median": 0
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 18451,
+                  "range": [
+                    18151,
+                    18762
+                  ]
+                },
+                "cpu_median_ns": 18575,
+                "minor_median": 0
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 18301,
+                  "range": [
+                    18093,
+                    33305
+                  ]
+                },
+                "cpu_median_ns": 18397,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 18428.0,
+              "range": [
+                18301,
+                18479
+              ]
+            }
+          },
+          "later_resize_bytes": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 52562233.0,
+              "range": [
+                50458229,
+                54515363
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 52550668.5,
+              "range": [
+                50398209,
+                54516686
+              ]
+            },
+            "minor_fault_distribution": {
+              "14036": 40,
+              "14068": 4
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52469899,
+                  "range": [
+                    52316926,
+                    52539508
+                  ]
+                },
+                "cpu_median_ns": 52448893,
+                "minor_median": 14036
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52582458,
+                  "range": [
+                    50458229,
+                    54515363
+                  ]
+                },
+                "cpu_median_ns": 52560583,
+                "minor_median": 14036
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52735941,
+                  "range": [
+                    51871299,
+                    52857525
+                  ]
+                },
+                "cpu_median_ns": 52704033,
+                "minor_median": 14036
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 52587953,
+                  "range": [
+                    51506407,
+                    53884765
+                  ]
+                },
+                "cpu_median_ns": 52564395,
+                "minor_median": 14036
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 52585205.5,
+              "range": [
+                52469899,
+                52735941
+              ]
+            }
+          },
+          "later_ggml_init_and_replace": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 5941.0,
+              "range": [
+                5604,
+                19229
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 5208.5,
+              "range": [
+                4933,
+                18688
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5947,
+                  "range": [
+                    5800,
+                    6495
+                  ]
+                },
+                "cpu_median_ns": 5236,
+                "minor_median": 0
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5959,
+                  "range": [
+                    5604,
+                    6493
+                  ]
+                },
+                "cpu_median_ns": 5218,
+                "minor_median": 0
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5818,
+                  "range": [
+                    5684,
+                    6157
+                  ]
+                },
+                "cpu_median_ns": 5070,
+                "minor_median": 0
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 6075,
+                  "range": [
+                    5817,
+                    19229
+                  ]
+                },
+                "cpu_median_ns": 5313,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 5953.0,
+              "range": [
+                5818,
+                6075
+              ]
+            }
+          },
+          "later_empty_graph": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 22638.0,
+              "range": [
+                21340,
+                38627
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 22659.0,
+              "range": [
+                21366,
+                38681
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 22584,
+                  "range": [
+                    21549,
+                    23251
+                  ]
+                },
+                "cpu_median_ns": 22632,
+                "minor_median": 0
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 22849,
+                  "range": [
+                    21466,
+                    38627
+                  ]
+                },
+                "cpu_median_ns": 22956,
+                "minor_median": 0
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 22978,
+                  "range": [
+                    21668,
+                    24002
+                  ]
+                },
+                "cpu_median_ns": 23017,
+                "minor_median": 0
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 22220,
+                  "range": [
+                    21340,
+                    25446
+                  ]
+                },
+                "cpu_median_ns": 22253,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 22716.5,
+              "range": [
+                22220,
+                22978
+              ]
+            }
+          },
+          "resize_pct_of_same_repetition_outer_wall": {
+            "median": 99.89090304575575,
+            "range": [
+              99.85986349066513,
+              99.89390316864144
+            ]
+          },
+          "reps_with_all_outer_minor_faults_in_resize": 44
+        },
+        "reset": {
+          "first_construct": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 55335174.0,
+              "range": [
+                55254730,
+                55479149
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 55319870.0,
+              "range": [
+                55165807,
+                55402690
+              ]
+            },
+            "minor_fault_distribution": {
+              "14120": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55370403,
+                  "range": [
+                    55370403,
+                    55370403
+                  ]
+                },
+                "cpu_median_ns": 55340623,
+                "minor_median": 14120
+              },
+              {
+                "block": 2,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55299945,
+                  "range": [
+                    55299945,
+                    55299945
+                  ]
+                },
+                "cpu_median_ns": 55299117,
+                "minor_median": 14120
+              },
+              {
+                "block": 4,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55479149,
+                  "range": [
+                    55479149,
+                    55479149
+                  ]
+                },
+                "cpu_median_ns": 55402690,
+                "minor_median": 14120
+              },
+              {
+                "block": 7,
+                "n": 1,
+                "wall_ns": {
+                  "median": 55254730,
+                  "range": [
+                    55254730,
+                    55254730
+                  ]
+                },
+                "cpu_median_ns": 55165807,
+                "minor_median": 14120
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 55335174.0,
+              "range": [
+                55254730,
+                55479149
+              ]
+            }
+          },
+          "later_reset": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 32136.0,
+              "range": [
+                31068,
+                47361
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 32091.0,
+              "range": [
+                31035,
+                47218
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 32147,
+                  "range": [
+                    31494,
+                    36188
+                  ]
+                },
+                "cpu_median_ns": 32098,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 32078,
+                  "range": [
+                    31238,
+                    46520
+                  ]
+                },
+                "cpu_median_ns": 32033,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 32486,
+                  "range": [
+                    31391,
+                    47361
+                  ]
+                },
+                "cpu_median_ns": 32447,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 31925,
+                  "range": [
+                    31068,
+                    46446
+                  ]
+                },
+                "cpu_median_ns": 31892,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 32112.5,
+              "range": [
+                31925,
+                32486
+              ]
+            }
+          },
+          "destroy": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 2548359.0,
+              "range": [
+                2536342,
+                2560964
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 2549242.0,
+              "range": [
+                2537186,
+                2561830
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2550127,
+                  "range": [
+                    2550127,
+                    2550127
+                  ]
+                },
+                "cpu_median_ns": 2551057,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2546591,
+                  "range": [
+                    2546591,
+                    2546591
+                  ]
+                },
+                "cpu_median_ns": 2547427,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2536342,
+                  "range": [
+                    2536342,
+                    2536342
+                  ]
+                },
+                "cpu_median_ns": 2537186,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2560964,
+                  "range": [
+                    2560964,
+                    2560964
+                  ]
+                },
+                "cpu_median_ns": 2561830,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 2548359.0,
+              "range": [
+                2536342,
+                2560964
+              ]
+            }
+          },
+          "later_logical_state": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 14086.5,
+              "range": [
+                13657,
+                28718
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 14137.5,
+              "range": [
+                13718,
+                28775
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 14155,
+                  "range": [
+                    13903,
+                    15534
+                  ]
+                },
+                "cpu_median_ns": 14284,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 14050,
+                  "range": [
+                    13727,
+                    15790
+                  ]
+                },
+                "cpu_median_ns": 14105,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 14371,
+                  "range": [
+                    13917,
+                    28718
+                  ]
+                },
+                "cpu_median_ns": 14404,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 14009,
+                  "range": [
+                    13657,
+                    15388
+                  ]
+                },
+                "cpu_median_ns": 14067,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 14102.5,
+              "range": [
+                14009,
+                14371
+              ]
+            }
+          },
+          "later_resize_bytes": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 3168.5,
+              "range": [
+                3042,
+                3288
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 3103.0,
+              "range": [
+                2991,
+                3242
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3180,
+                  "range": [
+                    3108,
+                    3222
+                  ]
+                },
+                "cpu_median_ns": 3081,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3159,
+                  "range": [
+                    3042,
+                    3288
+                  ]
+                },
+                "cpu_median_ns": 3103,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3196,
+                  "range": [
+                    3104,
+                    3249
+                  ]
+                },
+                "cpu_median_ns": 3133,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3164,
+                  "range": [
+                    3076,
+                    3252
+                  ]
+                },
+                "cpu_median_ns": 3106,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 3172.0,
+              "range": [
+                3159,
+                3196
+              ]
+            }
+          },
+          "later_ggml_init_and_replace": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 3304.0,
+              "range": [
+                3146,
+                8701
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 3319.0,
+              "range": [
+                3154,
+                8700
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3304,
+                  "range": [
+                    3236,
+                    5879
+                  ]
+                },
+                "cpu_median_ns": 3310,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3339,
+                  "range": [
+                    3249,
+                    8701
+                  ]
+                },
+                "cpu_median_ns": 3360,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3294,
+                  "range": [
+                    3201,
+                    5936
+                  ]
+                },
+                "cpu_median_ns": 3314,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 3265,
+                  "range": [
+                    3146,
+                    5804
+                  ]
+                },
+                "cpu_median_ns": 3275,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 3299.0,
+              "range": [
+                3265,
+                3339
+              ]
+            }
+          },
+          "later_empty_graph": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 5324.0,
+              "range": [
+                5144,
+                5508
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 5325.0,
+              "range": [
+                5152,
+                5491
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5294,
+                  "range": [
+                    5151,
+                    5401
+                  ]
+                },
+                "cpu_median_ns": 5317,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5358,
+                  "range": [
+                    5170,
+                    5508
+                  ]
+                },
+                "cpu_median_ns": 5367,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5332,
+                  "range": [
+                    5144,
+                    5461
+                  ]
+                },
+                "cpu_median_ns": 5325,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 5311,
+                  "range": [
+                    5146,
+                    5427
+                  ]
+                },
+                "cpu_median_ns": 5319,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 5321.5,
+              "range": [
+                5294,
+                5358
+              ]
+            }
+          },
+          "resize_pct_of_same_repetition_outer_wall": {
+            "median": 9.867294980534643,
+            "range": [
+              6.8600747450433905,
+              9.977338341663303
+            ]
+          },
+          "reps_with_all_outer_minor_faults_in_resize": 44
+        }
+      }
+    },
+    "OS_default_provider": {
+      "launch_modes": [
+        "fresh",
+        "reset",
+        "reset",
+        "fresh",
+        "reset",
+        "fresh",
+        "fresh",
+        "reset"
+      ],
+      "processes_per_arm": 4,
+      "repetitions_per_process": 12,
+      "arms": {
+        "fresh": {
+          "first_construct": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 37049572.0,
+              "range": [
+                36563156,
+                44757126
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 36939779.0,
+              "range": [
+                36562895,
+                44756883
+              ]
+            },
+            "minor_fault_distribution": {
+              "14121": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 1,
+                "wall_ns": {
+                  "median": 44757126,
+                  "range": [
+                    44757126,
+                    44757126
+                  ]
+                },
+                "cpu_median_ns": 44756883,
+                "minor_median": 14121
+              },
+              {
+                "block": 3,
+                "n": 1,
+                "wall_ns": {
+                  "median": 36563156,
+                  "range": [
+                    36563156,
+                    36563156
+                  ]
+                },
+                "cpu_median_ns": 36562895,
+                "minor_median": 14121
+              },
+              {
+                "block": 5,
+                "n": 1,
+                "wall_ns": {
+                  "median": 36966775,
+                  "range": [
+                    36966775,
+                    36966775
+                  ]
+                },
+                "cpu_median_ns": 36833478,
+                "minor_median": 14121
+              },
+              {
+                "block": 6,
+                "n": 1,
+                "wall_ns": {
+                  "median": 37132369,
+                  "range": [
+                    37132369,
+                    37132369
+                  ]
+                },
+                "cpu_median_ns": 37046080,
+                "minor_median": 14121
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 37049572.0,
+              "range": [
+                36563156,
+                44757126
+              ]
+            }
+          },
+          "later_construct": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 35366899.0,
+              "range": [
+                35218008,
+                43780778
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 35311197.0,
+              "range": [
+                35219207,
+                43782290
+              ]
+            },
+            "minor_fault_distribution": {
+              "14036": 40,
+              "14068": 4
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 35813648,
+                  "range": [
+                    35241848,
+                    43780778
+                  ]
+                },
+                "cpu_median_ns": 35814813,
+                "minor_median": 14036
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 35355811,
+                  "range": [
+                    35224311,
+                    36083642
+                  ]
+                },
+                "cpu_median_ns": 35308849,
+                "minor_median": 14036
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 35345936,
+                  "range": [
+                    35218008,
+                    35535306
+                  ]
+                },
+                "cpu_median_ns": 35296611,
+                "minor_median": 14036
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 35314843,
+                  "range": [
+                    35227841,
+                    36497723
+                  ]
+                },
+                "cpu_median_ns": 35297434,
+                "minor_median": 14036
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 35350873.5,
+              "range": [
+                35314843,
+                35813648
+              ]
+            }
+          },
+          "destroy": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 1913901.0,
+              "range": [
+                1850648,
+                2446551
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 1908467.5,
+              "range": [
+                1850898,
+                2446909
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 0,
+                "n": 11,
+                "wall_ns": {
+                  "median": 1912110,
+                  "range": [
+                    1850648,
+                    2446551
+                  ]
+                },
+                "cpu_median_ns": 1902609,
+                "minor_median": 0
+              },
+              {
+                "block": 3,
+                "n": 11,
+                "wall_ns": {
+                  "median": 1889168,
+                  "range": [
+                    1876977,
+                    1921780
+                  ]
+                },
+                "cpu_median_ns": 1889434,
+                "minor_median": 0
+              },
+              {
+                "block": 5,
+                "n": 11,
+                "wall_ns": {
+                  "median": 1929122,
+                  "range": [
+                    1880368,
+                    2021033
+                  ]
+                },
+                "cpu_median_ns": 1929357,
+                "minor_median": 0
+              },
+              {
+                "block": 6,
+                "n": 11,
+                "wall_ns": {
+                  "median": 1919729,
+                  "range": [
+                    1882442,
+                    1943531
+                  ]
+                },
+                "cpu_median_ns": 1920003,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 1915919.5,
+              "range": [
+                1889168,
+                1929122
+              ]
+            }
+          },
+          "same_repetition_construct_plus_destroy_wall_ns": {
+            "median": 37277127.5,
+            "range": [
+              37095266,
+              46227329
+            ]
+          }
+        },
+        "reset": {
+          "first_construct": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 36809978.0,
+              "range": [
+                36548616,
+                36971606
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 36802298.5,
+              "range": [
+                36454060,
+                36916524
+              ]
+            },
+            "minor_fault_distribution": {
+              "14121": 3,
+              "14122": 1
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 1,
+                "wall_ns": {
+                  "median": 36548616,
+                  "range": [
+                    36548616,
+                    36548616
+                  ]
+                },
+                "cpu_median_ns": 36454060,
+                "minor_median": 14121
+              },
+              {
+                "block": 2,
+                "n": 1,
+                "wall_ns": {
+                  "median": 36720126,
+                  "range": [
+                    36720126,
+                    36720126
+                  ]
+                },
+                "cpu_median_ns": 36704965,
+                "minor_median": 14122
+              },
+              {
+                "block": 4,
+                "n": 1,
+                "wall_ns": {
+                  "median": 36899830,
+                  "range": [
+                    36899830,
+                    36899830
+                  ]
+                },
+                "cpu_median_ns": 36899632,
+                "minor_median": 14121
+              },
+              {
+                "block": 7,
+                "n": 1,
+                "wall_ns": {
+                  "median": 36971606,
+                  "range": [
+                    36971606,
+                    36971606
+                  ]
+                },
+                "cpu_median_ns": 36916524,
+                "minor_median": 14121
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 36809978.0,
+              "range": [
+                36548616,
+                36971606
+              ]
+            }
+          },
+          "later_reset": {
+            "n_processes": 4,
+            "n_triples": 44,
+            "pooled_wall_ns": {
+              "median": 16628.5,
+              "range": [
+                16041,
+                22601
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 16693.0,
+              "range": [
+                16087,
+                22713
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 44
+            },
+            "major_fault_distribution": {
+              "0": 44
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16168,
+                  "range": [
+                    16098,
+                    22360
+                  ]
+                },
+                "cpu_median_ns": 16215,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16967,
+                  "range": [
+                    16844,
+                    22601
+                  ]
+                },
+                "cpu_median_ns": 17023,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16102,
+                  "range": [
+                    16041,
+                    22150
+                  ]
+                },
+                "cpu_median_ns": 16144,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 11,
+                "wall_ns": {
+                  "median": 16672,
+                  "range": [
+                    16574,
+                    22580
+                  ]
+                },
+                "cpu_median_ns": 16750,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 16420.0,
+              "range": [
+                16102,
+                16967
+              ]
+            }
+          },
+          "destroy": {
+            "n_processes": 4,
+            "n_triples": 4,
+            "pooled_wall_ns": {
+              "median": 2000303.0,
+              "range": [
+                1978295,
+                2083527
+              ]
+            },
+            "pooled_cpu_ns": {
+              "median": 2001151.0,
+              "range": [
+                1979144,
+                2084338
+              ]
+            },
+            "minor_fault_distribution": {
+              "0": 4
+            },
+            "major_fault_distribution": {
+              "0": 4
+            },
+            "per_process": [
+              {
+                "block": 1,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2005577,
+                  "range": [
+                    2005577,
+                    2005577
+                  ]
+                },
+                "cpu_median_ns": 2006416,
+                "minor_median": 0
+              },
+              {
+                "block": 2,
+                "n": 1,
+                "wall_ns": {
+                  "median": 1978295,
+                  "range": [
+                    1978295,
+                    1978295
+                  ]
+                },
+                "cpu_median_ns": 1979144,
+                "minor_median": 0
+              },
+              {
+                "block": 4,
+                "n": 1,
+                "wall_ns": {
+                  "median": 2083527,
+                  "range": [
+                    2083527,
+                    2083527
+                  ]
+                },
+                "cpu_median_ns": 2084338,
+                "minor_median": 0
+              },
+              {
+                "block": 7,
+                "n": 1,
+                "wall_ns": {
+                  "median": 1995029,
+                  "range": [
+                    1995029,
+                    1995029
+                  ]
+                },
+                "cpu_median_ns": 1995886,
+                "minor_median": 0
+              }
+            ],
+            "process_wall_medians_ns": {
+              "median": 2000303.0,
+              "range": [
+                1978295,
+                2083527
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "residency": {
+    "n_processes": 4,
+    "processes": [
+      {
+        "before": {
+          "anon_above_baseline_B": 0,
+          "rss_above_baseline_B": 0,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        },
+        "after_construct": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58212352,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_reset": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58212352,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_destroy": {
+          "anon_above_baseline_B": 196608,
+          "rss_above_baseline_B": 577536,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        }
+      },
+      {
+        "before": {
+          "anon_above_baseline_B": 0,
+          "rss_above_baseline_B": 0,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        },
+        "after_construct": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58212352,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_reset": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58212352,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_destroy": {
+          "anon_above_baseline_B": 196608,
+          "rss_above_baseline_B": 577536,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        }
+      },
+      {
+        "before": {
+          "anon_above_baseline_B": 0,
+          "rss_above_baseline_B": 0,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        },
+        "after_construct": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58212352,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_reset": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58212352,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_destroy": {
+          "anon_above_baseline_B": 196608,
+          "rss_above_baseline_B": 577536,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        }
+      },
+      {
+        "before": {
+          "anon_above_baseline_B": 0,
+          "rss_above_baseline_B": 0,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        },
+        "after_construct": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58224640,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_reset": {
+          "anon_above_baseline_B": 57831424,
+          "rss_above_baseline_B": 58224640,
+          "buffer_pages": 14071,
+          "resident_buffer_pages": 14071
+        },
+        "after_destroy": {
+          "anon_above_baseline_B": 196608,
+          "rss_above_baseline_B": 589824,
+          "buffer_pages": 0,
+          "resident_buffer_pages": 0
+        }
+      }
+    ],
+    "summary": {
+      "before": {
+        "anon_above_baseline_B": {
+          "median": 0.0,
+          "range": [
+            0,
+            0
+          ]
+        },
+        "rss_above_baseline_B": {
+          "median": 0.0,
+          "range": [
+            0,
+            0
+          ]
+        },
+        "buffer_pages": {
+          "median": 0.0,
+          "range": [
+            0,
+            0
+          ]
+        },
+        "resident_buffer_pages": {
+          "median": 0.0,
+          "range": [
+            0,
+            0
+          ]
+        }
+      },
+      "after_construct": {
+        "anon_above_baseline_B": {
+          "median": 57831424.0,
+          "range": [
+            57831424,
+            57831424
+          ]
+        },
+        "rss_above_baseline_B": {
+          "median": 58212352.0,
+          "range": [
+            58212352,
+            58224640
+          ]
+        },
+        "buffer_pages": {
+          "median": 14071.0,
+          "range": [
+            14071,
+            14071
+          ]
+        },
+        "resident_buffer_pages": {
+          "median": 14071.0,
+          "range": [
+            14071,
+            14071
+          ]
+        }
+      },
+      "after_reset": {
+        "anon_above_baseline_B": {
+          "median": 57831424.0,
+          "range": [
+            57831424,
+            57831424
+          ]
+        },
+        "rss_above_baseline_B": {
+          "median": 58212352.0,
+          "range": [
+            58212352,
+            58224640
+          ]
+        },
+        "buffer_pages": {
+          "median": 14071.0,
+          "range": [
+            14071,
+            14071
+          ]
+        },
+        "resident_buffer_pages": {
+          "median": 14071.0,
+          "range": [
+            14071,
+            14071
+          ]
+        }
+      },
+      "after_destroy": {
+        "anon_above_baseline_B": {
+          "median": 196608.0,
+          "range": [
+            196608,
+            196608
+          ]
+        },
+        "rss_above_baseline_B": {
+          "median": 577536.0,
+          "range": [
+            577536,
+            589824
+          ]
+        },
+        "buffer_pages": {
+          "median": 0.0,
+          "range": [
+            0,
+            0
+          ]
+        },
+        "resident_buffer_pages": {
+          "median": 0.0,
+          "range": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "new_GPU_trials_as_recorded": 0,
+  "old_GPU_trace_replayed_by_this_script": false
+}
