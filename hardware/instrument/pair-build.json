@@ -1,0 +1,33 @@
+{
+  "command": [
+    "g++",
+    "-std=c++17",
+    "-O2",
+    "-march=ivybridge",
+    "-fno-fast-math",
+    "-Wno-unused-parameter",
+    "-pthread",
+    "-I/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/include",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/include",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/src",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+    "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/pair.cpp",
+    "-L/home/codex/projects/llm-lab/exploration-20261112/cuda-sort/release-candidate-a",
+    "-L/home/codex/projects/llm-lab/gpu-stream-20261103/runtime",
+    "-L/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib",
+    "-L/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+    "-Wl,-rpath,/home/codex/projects/llm-lab/exploration-20261112/cuda-sort/release-candidate-a:/home/codex/projects/llm-lab/gpu-stream-20261103/runtime:/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib:/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+    "-l:libggml-cuda.so.0.28.0",
+    "-l:libggml-base.so.0.28.0",
+    "-lcudart",
+    "-ldl",
+    "-o",
+    "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/pair"
+  ],
+  "files": {
+    "pair.cpp": "9e6b0718575ef72a4c2b26d44f62bfa41426c75927b2ebc9d51040775f07e75d",
+    "graphs.hpp": "82f704a96d5e46603580c25fb3927342457ab6f3ee1e34e2842d30165c65f62a",
+    "local_support.hpp": "75b19645ef23b9857c3dc21721f13cc2e913dc535e27526c46c8fb21236ad01e",
+    "pair": "20e96e8510bffd4a29c82dd87a44d817a09db019554811051f614e0517fcf206"
+  }
+}

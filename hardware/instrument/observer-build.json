@@ -1,0 +1,28 @@
+{
+  "command": [
+    "g++",
+    "-std=c++17",
+    "-O2",
+    "-march=ivybridge",
+    "-fPIC",
+    "-shared",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pthread",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+    "-I/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/include",
+    "-I/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/include",
+    "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/activity.cpp",
+    "-L/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib",
+    "-Wl,-rpath,/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib",
+    "-Wl,-z,defs",
+    "-lcupti",
+    "-o",
+    "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/activity.so"
+  ],
+  "source": "9a0f37f6f1d77a4576e5df11d261af049d34937f5ffcb5273fc91aa8a2a09cfd",
+  "library": "f97fd0f5c609e3539d3b06d368012058c294ad81f171f5a79dbb396b9c879c0f",
+  "cupti": "2fdab19dc3fccdd4b2f5eba137aabefc68e685f6497bb38eea649866c5672a2a",
+  "cuda_memory4_header": "8f1be5852d80b06abbe2e5be103ae897a8c16477146968f04fe7b137007f12e6"
+}
