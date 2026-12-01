@@ -1,0 +1,94 @@
+--- deployed/llama-context.cpp
++++ candidate/llama-context.cpp
+@@ -23,6 +23,8 @@
+ #include <unordered_map>
+ 
+ //
++#include "pair-graph.hpp"
++
+ // llama_context
+ //
+ 
+@@ -755,7 +757,7 @@
+     gf_res_reserve.reset(new llm_graph_result(max_nodes));
+     gf_res_prev_active = nullptr;
+ 
+-    sched_new(max_nodes, cparams.pipeline_parallel);
++    sched_new(std::getenv("X9_PAIR_LAB") ? max_nodes*2 : max_nodes, cparams.pipeline_parallel);
+ 
+     llama_memory_context_ptr mctx;
+     if (memory) {
+@@ -1531,12 +1533,14 @@
+ 
+     auto * res = get_gf_res_prev();
+     auto * gf  = res->get_gf();
+-
++    const auto pc = pair7::control();
++    const bool inspect=pc.diagnostic && ubatch.n_tokens==128 &&
++        (ubatch.pos[0]==pc.first || ubatch.pos[0]==pc.first+128);
+     // the new graph parameters
+     // in order to correctly reuse a graph, it's full topology has to be uniquely determined by these parameters
+     const auto gparams = graph_params(res, ubatch, mctx, gtype);
+ 
+-    if (!graph_reuse_disable && gf_res_prev_active == res && res->can_reuse(gparams)) {
++    if (!inspect && !graph_reuse_disable && gf_res_prev_active == res && res->can_reuse(gparams)) {
+         //LLAMA_LOG_DEBUG("%s: reusing previous graph\n", __func__);
+ 
+         // with pipeline parallelism, the previous graph_compute_async may still be running
+@@ -1566,6 +1570,12 @@
+             return nullptr;
+         }
+ 
++        if(inspect) {
++            auto * id=ggml_graph_node(gf,pair7::index_of(gf,"ffn_moe_gate-7"))->src[2];
++            ggml_set_output(id);
++            if(id->view_src)ggml_set_output(id->view_src);
++            ggml_set_output(ggml_graph_node(gf,pair7::index_of(gf,"ffn_out-7")));
++        }
+         if (!ggml_backend_sched_alloc_graph(sched.get(), gf)) {
+             LLAMA_LOG_ERROR("%s: failed to allocate graph\n", __func__);
+             ret = GGML_STATUS_ALLOC_FAILED;
+@@ -1592,6 +1602,20 @@
+         return nullptr;
+     }
+ 
++    if(inspect) {
++        ggml_backend_sched_synchronize(sched.get());
++        auto * t=ggml_graph_node(gf,pair7::index_of(gf,"ffn_out-7"));
++        auto * ids=ggml_graph_node(gf,pair7::index_of(gf,"ffn_moe_gate-7"))->src[2];
++        std::vector<char> joined(ggml_nbytes(t));
++        std::vector<int32_t> wide(ggml_nbytes(ids)/4),ordered;
++        ggml_backend_tensor_get(t,joined.data(),0,joined.size());
++        ggml_backend_tensor_get(ids,wide.data(),0,wide.size()*4);
++        for(int i=0;i<128;i++)for(int k=0;k<6;k++)ordered.push_back(wide[i*(ids->nb[1]/4)+k]);
++        auto stem=pc.dir/("layer7-"+std::to_string(ubatch.pos[0]));
++        pair7::binary(stem.string()+".f32",joined.data(),joined.size());
++        pair7::binary(stem.string()+".ids",ordered.data(),ordered.size()*4);
++        gf_res_prev_active=nullptr;
++    }
+     ret = GGML_STATUS_SUCCESS;
+ 
+     return res;
+@@ -1999,9 +2023,11 @@
+ 
+     int64_t n_outputs_prev = 0;
+     int64_t n_tokens_prev  = 0;
++    const auto lab_control=pair7::control();
+ 
+     do {
+         const auto & ubatch = mctx->get_ubatch();
++#include "pair-loop.inc"
+ 
+         // count the outputs in this ubatch
+         {
+@@ -2785,6 +2811,10 @@
+ bool llama_context::sched_copy_experts(ggml_backend_t backend, const ggml_tensor * src, ggml_tensor * dst, ggml_cgraph * graph, void * user_data) {
+     auto * lctx = static_cast<llama_context *>(user_data);
+ 
++    if(pair7::active && pair7::layer_weight(src)) {
++        pair7::active->upload(backend,src,dst,graph);
++        return true;
++    }
+     // the slot maps of the MoE cache
+     if (lctx->moe_cache && lctx->moe_cache->copy(backend, src, dst, graph)) {
+         return true;

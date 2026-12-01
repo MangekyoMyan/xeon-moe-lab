@@ -1,0 +1,88 @@
+{
+  "A_S_size_delta": [
+    {
+      "size": 1734082560,
+      "count_difference": 1,
+      "bytes_difference": 1734082560,
+      "A": 0,
+      "S": 1,
+      "U": 1
+    },
+    {
+      "size": 4516352,
+      "count_difference": -46,
+      "bytes_difference": -207752192,
+      "A": 5778,
+      "S": 5732,
+      "U": 5683
+    },
+    {
+      "size": 13548032,
+      "count_difference": -3,
+      "bytes_difference": -40644096,
+      "A": 350,
+      "S": 347,
+      "U": 343
+    },
+    {
+      "size": 9032192,
+      "count_difference": -4,
+      "bytes_difference": -36128768,
+      "A": 1245,
+      "S": 1241,
+      "U": 1233
+    }
+  ],
+  "large_copy_events": {
+    "A": [],
+    "S": [
+      {
+        "start_after_ms": 2303.034562,
+        "duration_ms": 195.944668,
+        "bytes": 1734082560,
+        "previous_kernels": [
+          "_Z23convert_unary_cont_vec4If6__halfEvPKvPT0_l",
+          "_ZN7cutlass7Kernel2I61cutlass_70_wmma_tensorop_s161616gemm_f16_32x32_64x2_tn_align8EEvNT_6ParamsE",
+          "_Z11k_bin_bcastIXadL_ZN42_INTERNAL_3b8ea669_11_binbcast_cu_6840010b6op_addEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_"
+        ],
+        "following_kernels": [
+          "_Z20k_get_rows_float_vecIfEvPKT_PKiPS0_ll5uint3mmmmmmmmm",
+          "_Z24dequantize_block_iq3_xxsI6__halfEvPKvPT_",
+          "_Z23convert_unary_cont_vec4If6__halfEvPKvPT0_l"
+        ]
+      }
+    ],
+    "U": [
+      {
+        "start_after_ms": 2021.666383,
+        "duration_ms": 194.794246,
+        "bytes": 1734082560,
+        "previous_kernels": [
+          "_Z23convert_unary_cont_vec4If6__halfEvPKvPT0_l",
+          "_ZN7cutlass7Kernel2I61cutlass_70_wmma_tensorop_s161616gemm_f16_32x32_64x2_tn_align8EEvNT_6ParamsE",
+          "_Z11k_bin_bcastIXadL_ZN42_INTERNAL_3b8ea669_11_binbcast_cu_6840010b6op_addEffEEfffJPKfEEvPKT0_PKT1_PT2_jjj5uint3SB_SB_SB_SB_jjjjjjjjjjjDpT3_"
+        ],
+        "following_kernels": [
+          "_Z20k_get_rows_float_vecIfEvPKT_PKiPS0_ll5uint3mmmmmmmmm",
+          "_Z24dequantize_block_iq3_xxsI6__halfEvPKvPT_",
+          "_Z23convert_unary_cont_vec4If6__halfEvPKvPT0_l"
+        ]
+      }
+    ]
+  },
+  "A_S_extra_bytes": 1449557504,
+  "totals_per_arm": {
+    "A": 101023544884,
+    "S": 102473102388,
+    "U": 101639975988
+  },
+  "bank_accounting": {
+    "tensor": "blk.8.ffn_gate_exps.weight",
+    "stride": 4515840,
+    "expert_count": 63,
+    "ranges": 53,
+    "selected_bytes": 284525056,
+    "full_bytes": 1734082560,
+    "evidence": "difference in the full-run size histograms and one matched full-tensor fallback; assumes the same ranges elsewhere"
+  }
+}

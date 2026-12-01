@@ -1,0 +1,28 @@
+{
+  "compile": [
+    "g++",
+    "-O2",
+    "-std=c++17",
+    "-march=ivybridge",
+    "-I/home/codex/projects/llm-lab/pair-integration-20261201",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/src",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/include",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/src",
+    "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/include",
+    "/home/codex/projects/llm-lab/pair-integration-20261201/test-alias.cpp",
+    "-L/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+    "-Wl,-rpath,/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+    "-lggml-cpu",
+    "-lggml-base",
+    "-o",
+    "/home/codex/projects/llm-lab/pair-integration-20261201/test-alias"
+  ],
+  "result": "same underlying SWA storage rejected; separate physical storage accepted; 512 x 256 F32",
+  "binary_sha256": "1cc04e2fc92594ef864b72dd36467e1077519d7ad08007107a77730654121615",
+  "covered": [
+    "view constructed without reading",
+    "strided SQR reads the underlying storage",
+    "SET_ROWS writes the underlying storage",
+    "distinct contiguous physical allocations do not conflict"
+  ]
+}
