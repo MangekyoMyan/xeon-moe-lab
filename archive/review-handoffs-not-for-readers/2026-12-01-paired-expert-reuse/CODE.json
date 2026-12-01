@@ -1,0 +1,171 @@
+{
+  "engine_source_baseline": "cb8d936fe58c0589893d04855525d65512893c6d",
+  "previous_one_group_data": "40da1cb97b443bdff9d968a6e775ce9def059f73",
+  "engine_default_changed": false,
+  "measured_model_identity": {
+    "model_revision": "349470a09c1fca35862b0796e726b9fe00a947df",
+    "model_manifest": "2e28c7078295069169287b27e57d448fc5b3afbdf861d309bb52752770872a1f",
+    "profile": "5fd9aeb7ac83bffb7a250880cfe7e106824a450f39de9634f085eb85fdb6cf15",
+    "expert_plan": "cf11b82e3e953bbb06a0d5df164dbb6d53f6b19923efaeb79c72ceeef068bee6",
+    "server_exe": "13cfc5152fe80f730242365bf3243bdda450219f4879c0219a96a27e775f1bd6",
+    "arithmetic_libraries": {
+      "libggml-cpu.so.0.28.0": "33a9e3467de6fb550ee3dfb148d6bf9f6e5c91cf42eda925b21501f4365b0ed3",
+      "libggml-cuda.so.0.28.0": "45f6b7d8334c415818f79b13add7c9710d552bbab2ff6c1f4c8bb5770f8de8f0",
+      "libggml-base.so.0.28.0": "2e13b3701059c1529b97b185bdc659d3dc4730e0763ed3bb8eb9cdb9563cc558",
+      "libllama.so.0.8.0": "53dbfa397f3e92cf8adef73a0c44b28ee072870bcd17dac6ae52da23cc03d592"
+    },
+    "server_impl": "12eb58b6e72e07fb5c980791fab43e897b53be4ddb95e83adc005a214a7f7c03",
+    "slot_format": "GGSQ4/server_tokens1/DSV4-full/text/XKV1",
+    "context": 1048576,
+    "batch_geometry": {
+      "context": 1048576,
+      "batch": 1024,
+      "ubatch": 128,
+      "text_only": true
+    },
+    "vocab": 129280,
+    "offload_thresholds": [
+      128,
+      128
+    ],
+    "threads": [
+      24,
+      24
+    ],
+    "template_options": {
+      "thinking_mode": "chat"
+    },
+    "template_sha256": "0ca601cb287be0caabb83c9efe48437a8a26e6fc3c7efbc895bf24dc439e69ee"
+  },
+  "actual_observer_backing": {
+    "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/capture.so": {
+      "dev": 2049,
+      "inode": 14966868,
+      "sha256": "66d6322b34332b81a139e9aaad51f610a3f78af70310c723683e4a2349b7e793"
+    }
+  },
+  "actual_local_providers": {
+    "cublasGemmEx": "/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib/libcublas.so.12.9.2.10",
+    "cudaMemcpyAsync": "/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib/libcudart.so.12.9.79",
+    "ggml_backend_cuda_init": "/home/codex/projects/llm-lab/exploration-20261112/cuda-sort/release-candidate-a/libggml-cuda.so.0.28.0",
+    "ggml_backend_graph_compute_async": "/home/codex/projects/llm-lab/gpu-stream-20261103/runtime/libggml-base.so.0.28.0",
+    "ggml_mul_mat_id": "/home/codex/projects/llm-lab/gpu-stream-20261103/runtime/libggml-base.so.0.28.0"
+  },
+  "normal_profile": "5fd9aeb7ac83bffb7a250880cfe7e106824a450f39de9634f085eb85fdb6cf15",
+  "observer_and_runner_builds": {
+    "capture": {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-march=ivybridge",
+        "-fPIC",
+        "-shared",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/include",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/src",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/include",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/src",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+        "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/capture.cpp",
+        "-L/home/codex/projects/llm-lab/gpu-stream-20261103/runtime",
+        "-Wl,-rpath,/home/codex/projects/llm-lab/gpu-stream-20261103/runtime",
+        "-l:libggml-base.so.0.28.0",
+        "-ldl",
+        "-o",
+        "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/capture.so"
+      ],
+      "source": "e2dcd5ebc2f17c02a910d6f8555340bc85d737782a0f8295f172a804996dceeb",
+      "library": "66d6322b34332b81a139e9aaad51f610a3f78af70310c723683e4a2349b7e793"
+    },
+    "pair": {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-march=ivybridge",
+        "-fno-fast-math",
+        "-Wno-unused-parameter",
+        "-pthread",
+        "-I/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/include",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/include",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/ggml/src",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+        "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/pair.cpp",
+        "-L/home/codex/projects/llm-lab/exploration-20261112/cuda-sort/release-candidate-a",
+        "-L/home/codex/projects/llm-lab/gpu-stream-20261103/runtime",
+        "-L/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib",
+        "-L/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+        "-Wl,-rpath,/home/codex/projects/llm-lab/exploration-20261112/cuda-sort/release-candidate-a:/home/codex/projects/llm-lab/gpu-stream-20261103/runtime:/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/lib:/home/codex/projects/llm-lab/deepseek41-bringup-20261101/build/bin",
+        "-l:libggml-cuda.so.0.28.0",
+        "-l:libggml-base.so.0.28.0",
+        "-lcudart",
+        "-ldl",
+        "-o",
+        "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/pair"
+      ],
+      "files": {
+        "pair.cpp": "9e6b0718575ef72a4c2b26d44f62bfa41426c75927b2ebc9d51040775f07e75d",
+        "graphs.hpp": "82f704a96d5e46603580c25fb3927342457ab6f3ee1e34e2842d30165c65f62a",
+        "local_support.hpp": "75b19645ef23b9857c3dc21721f13cc2e913dc535e27526c46c8fb21236ad01e",
+        "pair": "20e96e8510bffd4a29c82dd87a44d817a09db019554811051f614e0517fcf206"
+      }
+    },
+    "observer": {
+      "command": [
+        "g++",
+        "-std=c++17",
+        "-O2",
+        "-march=ivybridge",
+        "-fPIC",
+        "-shared",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-I/home/codex/projects/llm-lab/deepseek41-bringup-20261101/source/vendor/nlohmann",
+        "-I/home/codex/projects/llm-lab/v100-prep-20261024/cuda-12.9.2/include",
+        "-I/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/include",
+        "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/activity.cpp",
+        "-L/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib",
+        "-Wl,-rpath,/home/codex/projects/llm-lab/strata-tc-study-20261031/cupti/cuda_cupti-linux-x86_64-12.9.79-archive/lib",
+        "-Wl,-z,defs",
+        "-lcupti",
+        "-o",
+        "/home/codex/projects/llm-lab/paired-experts-20261201/instrument/activity.so"
+      ],
+      "source": "9a0f37f6f1d77a4576e5df11d261af049d34937f5ffcb5273fc91aa8a2a09cfd",
+      "library": "f97fd0f5c609e3539d3b06d368012058c294ad81f171f5a79dbb396b9c879c0f",
+      "cupti": "2fdab19dc3fccdd4b2f5eba137aabefc68e685f6497bb38eea649866c5672a2a",
+      "cuda_memory4_header": "8f1be5852d80b06abbe2e5be103ae897a8c16477146968f04fe7b137007f12e6"
+    }
+  },
+  "previous_external_review_sha256": "7fae46cc505c703dbb5b03f67598fc28fae959cc5a91af6e8437bba313f26605",
+  "archived_source_sha256": {
+    "fixture.py": "7b68d725053aa5d7a777e92add6c074db28506a3d6271951edbc1aeab6635641",
+    "hardware/audit.py": "53cb1a7074fc2a64e1e190f4a2e30e7541b4bcdbf03ba96dfa43cb5238234aa5",
+    "hardware/capture_run.py": "b93e98a4070681a6dbb62eff01a9109cae946fd46843c3ccff5568d8bfd81749",
+    "hardware/export_raw.py": "8cb37bf1b2db91cfd9d5b464a6e782b1e5325b47e83afcaec592262eb8ce46bd",
+    "hardware/instrument/activity.cpp": "9a0f37f6f1d77a4576e5df11d261af049d34937f5ffcb5273fc91aa8a2a09cfd",
+    "hardware/instrument/build_capture.py": "dbff54a03123f4a5713ce9bb246c6f5bc9ad9cd92a4c6be7b4340af1810be2ab",
+    "hardware/instrument/build_observer.py": "ec22a96c67672fbfdaf060885b46ffbc1aec4ecd1a53384a68a7a9a960aff792",
+    "hardware/instrument/build_pair.py": "c11f03dee0ed4e833d4adf18dddf283e33c69d7e6545fdde54326adfcc56bad6",
+    "hardware/instrument/capture.cpp": "e2dcd5ebc2f17c02a910d6f8555340bc85d737782a0f8295f172a804996dceeb",
+    "hardware/instrument/graphs.hpp": "82f704a96d5e46603580c25fb3927342457ab6f3ee1e34e2842d30165c65f62a",
+    "hardware/instrument/local_support.hpp": "75b19645ef23b9857c3dc21721f13cc2e913dc535e27526c46c8fb21236ad01e",
+    "hardware/instrument/pair.cpp": "9e6b0718575ef72a4c2b26d44f62bfa41426c75927b2ebc9d51040775f07e75d",
+    "hardware/inventory.py": "914564760740cfd64a7746e71f8507de6c0715446cfc35d98c7740765c0af8ac",
+    "hardware/local_window.py": "7384c7534f0092f4753fe7123002a622899ebe28ef1057b9d19e5d6d6f98d75e",
+    "hardware/model_meta.py": "7d26293ba5e35cddcfa5b9e273fe908d77a17d37d2296a1a64826d59c7ed39f9",
+    "hardware/study_common.py": "ec6c9a76877787beb191e479fbcb0ffaa54e4a739b5bc4959938d5f4612d7b17",
+    "paired_metrics.py": "ec5a065e6c043d7c848295f351a2596f4b94806a2a5e7a146bc0e4f187e0c784",
+    "plot_pair.py": "595b06608190c8e4ea2605534f9b102ce8d4bc0c689c9a42602f34b58e379695",
+    "prior_check.py": "88579cfb5d60fe04b9ee811e3d703481c031223f2e5ba164f2f01dc24bf76665",
+    "render_report.py": "02adf2b6343157f7dd59407b3e19d80b978ba1b658ca3ccc18a0e4c0816ee587",
+    "replay.py": "8dcd67d5d7821704dccd735a827cbc0c4af4e56dab4f71e938055ffe61bc4975",
+    "tables.py": "8890bbdfeb80572cff7a6519559b23cf58e5c9c99145988da6f22076bd17f4b8",
+    "test_ranges.py": "6c3faad9ffe657aaa5eced791a0e4681964552aa31ab44ff2b4af96e035a3eff"
+  }
+}
