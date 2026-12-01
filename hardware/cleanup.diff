@@ -1,0 +1,19 @@
+--- previous/pair-loop.inc
++++ fixed/pair-loop.inc
+@@ -84,12 +84,9 @@
+                 }
+                 pair7::record(lab_control.dir,receipt.str());
+                 continue;
+-            } catch(const std::exception & e) {
+-                // This private slot has no catalog writer. Discard the partial transaction;
+-                // the controller ends the request and reopens from its own committed anchor.
+-                LLAMA_LOG_ERROR("pair7 rejected: %s\n",e.what());
+-                pair7::record(lab_control.dir,std::string("rejected ")+e.what());
+-                memory->clear(true);
+-                return -3;
++            } catch (...) {
++                return pair_failure::discard(
++                    [&] { memory->clear(true); },
++                    [&] { pair_failure::report_current_exception(lab_control.dir); });
+             }
+         }

@@ -1,0 +1,122 @@
+{
+  "schema_version": 3,
+  "branch": "pair-fixed-acceptance",
+  "config": {
+    "mode": "fixed",
+    "interval": 1024,
+    "target_ms": 5000.0,
+    "coverage": "all_history",
+    "recent": 4096
+  },
+  "requested_range": [
+    0,
+    1024
+  ],
+  "start": 639,
+  "common_prefix": 639,
+  "assumed_history": 1024,
+  "return_interval": 1024,
+  "currently_available": [],
+  "ram_positions": [],
+  "current": {
+    "evaluated_positions": 1025,
+    "integer_positions": 1025,
+    "enumeration": "all",
+    "unknown_positions": 1025,
+    "estimated_max_resume": null,
+    "worst_observed_in_model": null,
+    "estimated_min_equivalent": null,
+    "min_equivalent_at_evaluated_positions": null,
+    "max_replay_tokens": 1024,
+    "sampled_max_replay_tokens": 1024,
+    "target_met": "unknown",
+    "target_met_ranges": [],
+    "miss_ranges": [],
+    "rate_null_reason": "p=0, zero-time or incomplete coverage"
+  },
+  "after_plan_forecast": {
+    "interval": 1024,
+    "attempt_positions": [
+      1024
+    ],
+    "preflight_refusals": [],
+    "expected_saved": [],
+    "expected_retained": [],
+    "retained_bytes": null,
+    "peak_bytes": null,
+    "retained_increment_bytes": null,
+    "peak_increment_bytes": null,
+    "size_known": false,
+    "budget_feasible": null,
+    "forecast": {
+      "evaluated_positions": 1025,
+      "integer_positions": 1025,
+      "enumeration": "all",
+      "unknown_positions": 1025,
+      "estimated_max_resume": null,
+      "worst_observed_in_model": null,
+      "estimated_min_equivalent": null,
+      "min_equivalent_at_evaluated_positions": null,
+      "max_replay_tokens": 1024,
+      "sampled_max_replay_tokens": 1024,
+      "target_met": "unknown",
+      "target_met_ranges": null,
+      "miss_ranges": null,
+      "rate_null_reason": "p=0, zero-time or incomplete coverage",
+      "reason": "unmeasured_image_size"
+    }
+  },
+  "chosen_interval": 1024,
+  "next_position": 1024,
+  "candidate_intervals": [
+    1024
+  ],
+  "selection_evidence": "fixed",
+  "assumptions": [
+    "model already loaded; single warm local image store; no queue or model startup",
+    "future independent images sized from nearby observations; exact native bytes admitted at each write",
+    "replay through absent grid points includes estimated split and synchronous save when unpinned capacity exists"
+  ],
+  "hysteresis_after": {
+    "interval": 1024,
+    "pending": 1024,
+    "count": 1
+  },
+  "capacity": {
+    "resource": "disk native images",
+    "budget_bytes": 8589934592,
+    "retained_bytes": 0,
+    "protected_bytes": 0,
+    "retained_increment_bytes": 0,
+    "baseline_public_image_bytes": 0,
+    "peak_increment_bytes": null,
+    "budget_applied": true,
+    "new_save_possible": true,
+    "excluded": [
+      "SQLite and WAL",
+      "RAM capture buffer and OS cache",
+      "VRAM"
+    ]
+  },
+  "profile": {
+    "runtime": "52ceaaf6420920bde23d5e2d7825652dfd25d928f99576e0c289daaa2cd0032c",
+    "samples": 0,
+    "observations": {
+      "empty": 0,
+      "restore": 0,
+      "prefill": 0,
+      "save": 0
+    },
+    "per_kind_or_prefill_band_limit": 192,
+    "last_observed_unix": null,
+    "context_range": null,
+    "prefill_length_range": null,
+    "image_forecast": "largest of the nearest three image observations within the context band; independent future blobs",
+    "route_cuts": [],
+    "basis": "median of 2–6 nearby ordinary warm observations; context and replay length within factor 4, same dispatch band; locally linear in replay length"
+  },
+  "reasons": [
+    "incomplete_cost_coverage"
+  ],
+  "plan_id": "d1ba9415ee0ee95f1dfa"
+}

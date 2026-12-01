@@ -1,0 +1,11 @@
+{
+  "first_attempt": "stock-2446e36d7cb84",
+  "model_input_requests": 0,
+  "issue": "The controller incorrectly demanded that the already pinned main thread have all 24 CPUs in its affinity mask.",
+  "fix": "Validate configured CPU bindings on the real invocation, record the leader and per-thread masks separately.",
+  "private_stop": {
+    "returncode": 0,
+    "status": "stopped_by_request",
+    "child_returncode": 0
+  }
+}

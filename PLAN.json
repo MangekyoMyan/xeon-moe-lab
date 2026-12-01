@@ -1,0 +1,77 @@
+{
+  "case": "short P639 + 256; same fixed scheduler for A, S and U",
+  "engine_base_commit": "e8fa3d12a5e10a2fd33856509c34235f0e99516c",
+  "review_commit": "b2e6e3221dc57ff83cf4dc95932d07f7163d3589",
+  "libllama": "ec408f2d981989869cf32b594b000838a1ca1528deff55ef99d5c08f16fd60d9",
+  "ggml_base": "9b8add773d2361fab910a0960b8157c3d9edfcd8caa504056b29f0aa74f09e70",
+  "observer_libraries": {
+    "trace-hooks.so": "b2a4f45cb326e23dba4786553e16c4d76ae49481e5b5f641e38e8ac47a311291",
+    "activity.so": "488fe0824e3c98e7b301a5084363dac1aaabeb5c4e5229308271e4f716ba835d",
+    "shadow.so": "3d7c55b553e67717e23a8f099ee0d5321d9bdc4e09e55000232770c19cccfecb",
+    "abort-once.so": "9a203c460803b3a1afcdfc54be68e621fa714fb22aa72eacc8697da2024f0bb2"
+  },
+  "timing_seed": 20261202,
+  "timing_orders": [
+    [
+      "U",
+      "S",
+      "A"
+    ],
+    [
+      "S",
+      "U",
+      "A"
+    ],
+    [
+      "A",
+      "S",
+      "U"
+    ],
+    [
+      "S",
+      "A",
+      "U"
+    ],
+    [
+      "U",
+      "A",
+      "S"
+    ],
+    [
+      "A",
+      "U",
+      "S"
+    ]
+  ],
+  "warmup_order": [
+    "A",
+    "S",
+    "U"
+  ],
+  "trace_order": [
+    "A1",
+    "U1",
+    "S1",
+    "S2",
+    "U2",
+    "A2"
+  ],
+  "short_lengths": [
+    1,
+    127,
+    128,
+    129,
+    255,
+    256,
+    257
+  ],
+  "memory_activity_kind": 49,
+  "runtime_switch": "X9_PAIR_NEXT_CONTROL=dedicated immutable file containing 1",
+  "limits": {
+    "total_maintenance_s": 3600,
+    "restore_reserve_s": 245,
+    "gpu_power_W": 150,
+    "fan_max_percent": 70,
+    "host_reserve_GiB": 64
+  }
+}
